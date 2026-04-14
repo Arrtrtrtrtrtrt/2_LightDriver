@@ -14,8 +14,8 @@ typedef enum{
 
 #define DELAY_TIME 10
 
-#define BH1750_SCL_PIN     GPIO_PIN_9
-#define BH1750_SDA_PIN     GPIO_PIN_8
+#define BH1750_SCL_PIN     GPIO_PIN_10
+#define BH1750_SDA_PIN     GPIO_PIN_11
 #define BH1750_GPIO_PORT        GPIOB
 
 #define IIC_SCL_H()      HAL_GPIO_WritePin(BH1750_GPIO_PORT, BH1750_SCL_PIN,GPIO_PIN_SET)

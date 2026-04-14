@@ -102,7 +102,8 @@ int main(void)
   Delay_ms(100);
   OLED_Clear();
   char msg1[] = "System Init!\r\n";
-  OLED_ShowStringWithLength(2, 2, msg1, strlen(msg1)-2);
+  OLED_ShowStringWithLength(1, 2, msg1, strlen(msg1)-2);
+  OLED_ShowString(2, 2, "Light:");
   HAL_UART_Transmit(&huart1, (uint8_t *)msg1, strlen(msg1), HAL_MAX_DELAY);
   /* USER CODE END 2 */
 
@@ -116,7 +117,7 @@ int main(void)
     light = bh_data_read();
     // OLED_ShowString(3, 2, light);
     sprintf((char *)buff,"%5d",light);
-    OLED_ShowString(4, 2, buff);
+    OLED_ShowString(2, 8, buff);
     HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
     Delay_ms(500);
   }

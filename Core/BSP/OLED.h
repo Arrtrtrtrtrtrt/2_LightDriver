@@ -9,8 +9,8 @@ extern "C" {
 
 
 /* “˝Ω≈≈‰÷√ */
-#define OLED_W_SCL(x)    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_11, (GPIO_PinState)(x))
-#define OLED_W_SDA(x)    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_10, (GPIO_PinState)(x))
+#define OLED_W_SCL(x)    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8, (GPIO_PinState)(x))
+#define OLED_W_SDA(x)    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_9, (GPIO_PinState)(x))
 
 void OLED_Init(void);
 void OLED_Clear(void);
