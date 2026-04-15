@@ -26,9 +26,11 @@
 /* USER CODE BEGIN Includes */
 #include "stdio.h"
 #include "string.h"    //使用strlen函数计算字符串长度
+#include "sys.h"
 #include "OLED.h"
 #include "delay.h"
 #include "bh1750.h"
+#include "DHT11.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -50,7 +52,8 @@
 
 /* USER CODE BEGIN PV */
 uint16_t light;
-uint8_t buff[8];
+uint8_t buff[20];
+uint8_t temperature, humidity;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -98,13 +101,17 @@ int main(void)
   /* USER CODE BEGIN 2 */
   OLED_Init();
   BH1750_Init();
+  DHT11_Init();
 
   Delay_ms(100);
   OLED_Clear();
   char msg1[] = "System Init!\r\n";
-  OLED_ShowStringWithLength(1, 2, msg1, strlen(msg1)-2);
-  OLED_ShowString(2, 2, "Light:");
-  HAL_UART_Transmit(&huart1, (uint8_t *)msg1, strlen(msg1), HAL_MAX_DELAY);
+  // OLED_ShowStringWithLength(1, 2, msg1, strlen(msg1)-2);
+  OLED_ShowString(1, 2, "Light:");
+  OLED_ShowString(2, 2, "Temp:");
+  OLED_ShowString(3, 2, "Humid:");
+  OLED_ShowString(4, 2, "CO2:");
+  // HAL_UART_Transmit(&huart1, (uint8_t *)msg1, strlen(msg1), HAL_MAX_DELAY);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -115,9 +122,18 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     light = bh_data_read();
-    // OLED_ShowString(3, 2, light);
     sprintf((char *)buff,"%5d",light);
-    OLED_ShowString(2, 8, buff);
+    OLED_ShowString(1, 8, (char *)buff);
+    DHT11_Read_Data(&temperature, &humidity);
+    sprintf((char *)buff,"%5d",temperature);
+    OLED_ShowString(2, 8, (char *)buff);
+    sprintf((char *)buff,"%5d",humidity);
+    OLED_ShowString(3, 8, (char *)buff);
+  
+
+
+    sprintf((char *)buff,"光照：%5d\r\n温度：%5d\r\n湿度：%5d\r\n\r\n",light, temperature, humidity);
+    HAL_UART_Transmit(&huart1, (uint8_t *)buff, strlen((char *)buff), HAL_MAX_DELAY);
     HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
     Delay_ms(500);
   }
