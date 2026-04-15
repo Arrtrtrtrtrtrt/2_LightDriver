@@ -52,7 +52,7 @@
 
 /* USER CODE BEGIN PV */
 uint16_t light;
-uint8_t buff[20];
+uint8_t buff[100];
 uint8_t temperature, humidity;
 /* USER CODE END PV */
 
@@ -105,13 +105,10 @@ int main(void)
 
   Delay_ms(100);
   OLED_Clear();
-  char msg1[] = "System Init!\r\n";
-  // OLED_ShowStringWithLength(1, 2, msg1, strlen(msg1)-2);
   OLED_ShowString(1, 2, "Light:");
   OLED_ShowString(2, 2, "Temp:");
   OLED_ShowString(3, 2, "Humid:");
   OLED_ShowString(4, 2, "CO2:");
-  // HAL_UART_Transmit(&huart1, (uint8_t *)msg1, strlen(msg1), HAL_MAX_DELAY);
   /* USER CODE END 2 */
 
   /* Infinite loop */
