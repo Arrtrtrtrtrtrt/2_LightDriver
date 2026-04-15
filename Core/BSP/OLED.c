@@ -241,6 +241,21 @@ void OLED_ShowBinNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Leng
 	}
 }
 
+void OLED_ShowCC_F16x16(uint8_t Line, uint8_t Column, uint8_t num)
+{      	
+	uint8_t i;
+	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8);		//设置光标位置在上半部分
+	for (i = 0; i < 16; i++)
+	{
+		OLED_WriteData(CC_F16x16[num*2][i]);			//显示上半部分内容
+	}
+	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8);	//设置光标位置在下半部分
+	for (i = 0; i < 16; i++)
+	{
+		OLED_WriteData(CC_F16x16[num*2][i + 16]);		//显示下半部分内容
+	}
+}
+
 /*OLED初始化*/
 void OLED_Init(void)
 {

@@ -31,6 +31,7 @@
 #include "delay.h"
 #include "bh1750.h"
 #include "DHT11.h"
+#include "SGP30.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -52,8 +53,10 @@
 
 /* USER CODE BEGIN PV */
 uint16_t light;
-uint8_t buff[100];
+uint8_t buff[128];
 uint8_t temperature, humidity;
+uint32_t dat;
+uint16_t co2Data;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -102,7 +105,7 @@ int main(void)
   OLED_Init();
   BH1750_Init();
   DHT11_Init();
-
+  SGP30_Init();
   Delay_ms(100);
   OLED_Clear();
   OLED_ShowString(1, 2, "Light:");
@@ -119,17 +122,21 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     light = bh_data_read();
-    sprintf((char *)buff,"%5d",light);
+    sprintf((char *)buff,"%5d lx",light);
     OLED_ShowString(1, 8, (char *)buff);
     DHT11_Read_Data(&temperature, &humidity);
-    sprintf((char *)buff,"%5d",temperature);
+    sprintf((char *)buff,"%5d ",temperature);
     OLED_ShowString(2, 8, (char *)buff);
-    sprintf((char *)buff,"%5d",humidity);
+    OLED_ShowCC_F16x16(2, 14, 0); // ℃
+    sprintf((char *)buff,"%5d %%RH",humidity);
     OLED_ShowString(3, 8, (char *)buff);
-  
+    SGP30_ad_write(0x20,0x08);
+    dat = SGP30_ad_read();
+    co2Data = (dat & 0xffff0000) >> 16;
+    sprintf((char *)buff,"%6d ppm",co2Data);
+    OLED_ShowString(4, 7, (char *)buff);
 
-
-    sprintf((char *)buff,"光照：%5d\r\n温度：%5d\r\n湿度：%5d\r\n\r\n",light, temperature, humidity);
+    sprintf((char *)buff,"光照：%5d lx\r\n温度：%5d ℃\r\n湿度：%5d %%RH\r\nCO2：%6d ppm\r\n\r\n",light, temperature, humidity, co2Data);
     HAL_UART_Transmit(&huart1, (uint8_t *)buff, strlen((char *)buff), HAL_MAX_DELAY);
     HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
     Delay_ms(500);
