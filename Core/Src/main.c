@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "dma.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -32,6 +33,7 @@
 #include "bh1750.h"
 #include "DHT11.h"
 #include "SGP30.h"
+#include "LoRa.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -101,11 +103,13 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_USART1_UART_Init();
+  MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   OLED_Init();
   BH1750_Init();
   DHT11_Init();
   SGP30_Init();
+  LoRa_Init();
   Delay_ms(100);
   OLED_Clear();
   OLED_ShowString(1, 2, "Light:");
@@ -137,7 +141,8 @@ int main(void)
     OLED_ShowString(4, 7, (char *)buff);
 
     sprintf((char *)buff,"¹âÕÕ£º%5d lx\r\nÎÂ¶È£º%5d ¡æ\r\nÊª¶È£º%5d %%RH\r\nCO2£º%6d ppm\r\n\r\n",light, temperature, humidity, co2Data);
-    HAL_UART_Transmit(&huart1, (uint8_t *)buff, strlen((char *)buff), HAL_MAX_DELAY);
+    // HAL_UART_Transmit(&huart1, (uint8_t *)buff, strlen((char *)buff), HAL_MAX_DELAY);
+    LoRa_SendString((char *)buff);
     HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
     Delay_ms(500);
   }
