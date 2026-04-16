@@ -122,10 +122,17 @@ void atk_mw1278d_uart_init(uint32_t baudrate)
                                                                      * HAL_UART_Init()会调用函数HAL_UART_MspInit()
                                                                      * 该函数定义在文件usart.c中
                                                                      */
-    // g_tim_handle.Instance           = ATK_MW1278D_TIM_INTERFACE;    /* ATK-MW1278D Timer */
-    // g_tim_handle.Init.Prescaler     = ATK_MW1278D_TIM_PRESCALER - 1;/* 预分频系数 */
-    // g_tim_handle.Init.Period        = 100 - 1;                      /* 自动重装载值 */
-    // HAL_TIM_Base_Init(&g_tim_handle);                               /* 初始化Timer用于UART接收超时检测 */
+    __HAL_UART_ENABLE_IT(&g_uart_handle, UART_IT_RXNE);              /* 使能UART接收中断 */
+    __HAL_UART_ENABLE_IT(&g_uart_handle, UART_IT_ERR);               /* 使能UART错误中断 */
+
+    g_tim_handle.Instance           = ATK_MW1278D_TIM_INTERFACE;      /* ATK-MW1278D Timer */
+    g_tim_handle.Init.Prescaler     = ATK_MW1278D_TIM_PRESCALER - 1;  /* 预分频系数 */
+    g_tim_handle.Init.Period        = 100 - 1;                        /* 自动重装载值 */
+    g_tim_handle.Init.CounterMode   = TIM_COUNTERMODE_UP;
+    g_tim_handle.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+    HAL_TIM_Base_Init(&g_tim_handle);                                 /* 初始化Timer用于UART接收超时检测 */
+    __HAL_TIM_ENABLE_IT(&g_tim_handle, TIM_IT_UPDATE);               /* 使能Timer更新中断 */
+    __HAL_TIM_DISABLE(&g_tim_handle);                                 /* 默认关闭计数，收到首字节再启动 */
 }
 
 /**

@@ -56,6 +56,7 @@
 /* USER CODE BEGIN PV */
 uint16_t light;
 uint8_t buff[128];
+uint8_t *lora_rx_frame;
 uint8_t temperature, humidity;
 uint32_t dat;
 uint16_t co2Data;
@@ -125,6 +126,15 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    lora_rx_frame = LoRa_GetRxFrame();
+    if (lora_rx_frame != NULL)
+    {
+      if (LoRa_SendString((char *)lora_rx_frame) == ATK_MW1278D_EOK)
+      {
+        LoRa_RestartRx();
+      }
+    }
+
     light = bh_data_read();
     sprintf((char *)buff,"%5d lx",light);
     OLED_ShowString(1, 8, (char *)buff);
