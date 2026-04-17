@@ -1,19 +1,19 @@
 /* USER CODE BEGIN Header */
 /**
   ******************************************************************************
-  * PC13    ------> LED
-  * PB8     ------> OLED_SCL
-  * PB9     ------> OLED_SDA
-  * PB10    ------> BH1750_SCL
-  * PB11    ------> BH1750_SDA
-  * PA7     ------> DHT11_DATA
-  * PB0     ------> SGP30_SDA
-  * PB1     ------> SGP30_SCL
-  * PA9     ------> LoRa_TX
-  * PA10    ------> LoRa_RX
-  * PA11    ------> LoRa_AUX
-  * PA12    ------> LoRa_MD0
-  * PB3     ------> PWM_OUT
+  * PC13  ------>  LED
+  * PB8   ------>  OLED_SCL
+  * PB9   ------>  OLED_SDA
+  * PB10  ------>  BH1750_SCL
+  * PB11  ------>  BH1750_SDA
+  * PA7   ------>  DHT11_DATA
+  * PB0   ------>  SGP30_SDA
+  * PB1   ------>  SGP30_SCL
+  * PA9   ------>  LoRa_TX
+  * PA10  ------>  LoRa_RX
+  * PA11  ------>  LoRa_AUX
+  * PA12  ------>  LoRa_MD0
+  * PB3   ------>  PWM_OUT
   ******************************************************************************
   */
 /* USER CODE END Header */

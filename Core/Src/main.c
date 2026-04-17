@@ -27,6 +27,7 @@
 /* USER CODE BEGIN Includes */
 #include "stdio.h"
 #include "string.h"    //使用strlen函数计算字符串长度
+#include "stdlib.h"    //用于atoi函数
 #include "sys.h"
 #include "OLED.h"
 #include "delay.h"
@@ -60,6 +61,27 @@ uint8_t *lora_rx_frame;
 uint8_t temperature, humidity;
 uint32_t dat;
 uint16_t co2Data;
+
+/* PID相关变量 */
+typedef struct {
+  float Kp;
+  float Ki;
+  float Kd;
+  int target;        // 目标光强 (x)
+  float integral;    // 积分项
+  int last_error;    // 上次误差
+  float output;      // PID输出 (目标占空比 0~40)
+}PID_Controller;
+
+PID_Controller light_pid = {
+  .Kp = 0.02f,       // 比例系数 (需根据实际硬件反应速度进行微调)
+  .Ki = 0.001f,      // 积分系数
+  .Kd = 0.005f,      // 微分系数
+  .target = 1,   // 初始目标光强值
+  .integral = 0.0f,
+  .last_error = 0,
+  .output = 0.0f
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -111,6 +133,8 @@ int main(void)
   DHT11_Init();
   SGP30_Init();
   LoRa_Init();
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1); // 启动PWM输出
+
   Delay_ms(100);
   OLED_Clear();
   OLED_ShowString(1, 2, "Light:");
@@ -126,9 +150,18 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    /* 处理LoRa接收，更新目标值 */
     lora_rx_frame = LoRa_GetRxFrame();
     if (lora_rx_frame != NULL)
     {
+      // 假设上位机发送的是纯数字字符串 (例如 "30000")，直接转换为整数
+      int new_target = atoi((char *)lora_rx_frame);
+      
+      // 简单的滤错机制：只有当接收到的数值在合理范围内才更新目标值
+      if (new_target > 0 && new_target <= 65535) 
+      {
+        light_pid.target = new_target;
+      }
       if (LoRa_SendString((char *)lora_rx_frame) == ATK_MW1278D_EOK)
       {
         LoRa_RestartRx();
@@ -150,7 +183,38 @@ int main(void)
     sprintf((char *)buff,"%6d ppm",co2Data);
     OLED_ShowString(4, 7, (char *)buff);
 
-    sprintf((char *)buff,"光照：%5d lx\r\n温度：%5d ℃\r\n湿度：%5d %%RH\r\nCO2：%6d ppm\r\n\r\n",light, temperature, humidity, co2Data);
+    /* 带死区的 PID 算法计算 */
+    int error = light_pid.target - light; // 计算偏差
+    /* 死区判断：如果偏差在 ±500 之间，不改变 PID 积分和输出，实现迟滞 */
+    if (error > 500 || error < -500)
+    {
+      light_pid.integral += error;
+      /* 积分限幅（抗积分饱和），防止系统长时间达不到目标值时积分累加过大 */
+      if (light_pid.integral > 10000.0f) light_pid.integral = 10000.0f;
+      if (light_pid.integral < -10000.0f) light_pid.integral = -10000.0f;
+      /* 位置式 PID 公式 */
+      light_pid.output = (light_pid.Kp * error) + 
+                         (light_pid.Ki * light_pid.integral) + 
+                         (light_pid.Kd * (error - light_pid.last_error));
+      light_pid.last_error = error;
+    }
+    /* 占空比限幅 (0% ~ 40%) 与 PWM 寄存器更新 */
+    if (light_pid.output > 40.0f) light_pid.output = 40.0f;
+    if (light_pid.output < 0.0f)  light_pid.output = 0.0f;
+
+    /**
+      * 【关键说明】：STM32CubeMX 设置的 Period = 99，所以周期计数值 = 100
+      * 占空比 40% 对应的 CCR 寄存器值 = 40
+      * 映射公式：CCR = (占空比 / 100) * (ARR + 1) = (占空比 / 100) * 100
+      */
+    uint32_t timer_arr = 100;  // ARR + 1 = 99 + 1 = 100
+    uint32_t pwm_ccr = (uint32_t)((light_pid.output / 100.0f) * timer_arr);
+    
+    // 更新定时器的比较值来改变占空比
+    __HAL_TIM_SetCompare(&htim2, TIM_CHANNEL_1, pwm_ccr);
+
+    sprintf((char *)buff,"光照：%5d lx\r\n温度：%5d ℃\r\n湿度：%5d %%RH\r\nCO2：%6d ppm\r\nPWM：%3d%%\r\n\r\n",
+            light, temperature, humidity, co2Data, (int)light_pid.output);
     // HAL_UART_Transmit(&huart1, (uint8_t *)buff, strlen((char *)buff), HAL_MAX_DELAY);
     LoRa_SendString((char *)buff);
     HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
