@@ -1,30 +1,30 @@
 #include "delay.h"
 
 /**
- * @brief  Î¢ÃëÑÓÊ±
- * @param  us: ÑÓÊ±µÄÎ¢ÃëÊı
- * @retval ÎŞ
+ * @brief  å¾®ç§’å»¶æ—¶
+ * @param  us: å»¶æ—¶çš„å¾®ç§’æ•°
+ * @retval æ— 
  */
 void Delay_us(uint32_t us)
 {
     uint32_t temp;
-    SysTick->LOAD = SystemCoreClock / 1000000 * us;  /* ÉèÖÃÖØ×°Öµ */
-    SysTick->VAL = 0x00;                              /* Çå¿Õ¼ÆÊıÆ÷ */
-    SysTick->CTRL = 0x00000005;                       /* Ê±ÖÓÔ´Îª HCLK£¬Æô¶¯¼ÆÊıÆ÷ */
+    SysTick->LOAD = SystemCoreClock / 1000000 * us;  /* è®¾ç½®é‡è£…å€¼ */
+    SysTick->VAL = 0x00;                              /* æ¸…ç©ºè®¡æ•°å™¨ */
+    SysTick->CTRL = 0x00000005;                       /* æ—¶é’Ÿæºä¸º HCLKï¼Œå¯åŠ¨è®¡æ•°å™¨ */
     
     do
     {
         temp = SysTick->CTRL;
     }
-    while((temp & 0x01) && !(temp & (1 << 16)));      /* µÈ´ı¼ÆÊıµ½ 0 */
+    while((temp & 0x01) && !(temp & (1 << 16)));      /* ç­‰å¾…è®¡æ•°åˆ° 0 */
     
-    SysTick->CTRL = 0x00000005;                       /* ¹Ø±Õ¼ÆÊıÆ÷ */
+    SysTick->CTRL = 0x00000005;                       /* å…³é—­è®¡æ•°å™¨ */
 }
 
 /**
- * @brief  ºÁÃëÑÓÊ±
- * @param  ms: ÑÓÊ±µÄºÁÃëÊı
- * @retval ÎŞ
+ * @brief  æ¯«ç§’å»¶æ—¶
+ * @param  ms: å»¶æ—¶çš„æ¯«ç§’æ•°
+ * @retval æ— 
  */
 void Delay_ms(uint32_t ms)
 {
@@ -35,9 +35,9 @@ void Delay_ms(uint32_t ms)
 }
 
 /**
- * @brief  ÃëÑÓÊ±
- * @param  s: ÑÓÊ±µÄÃëÊı
- * @retval ÎŞ
+ * @brief  ç§’å»¶æ—¶
+ * @param  s: å»¶æ—¶çš„ç§’æ•°
+ * @retval æ— 
  */
 void Delay_s(uint32_t s)
 {

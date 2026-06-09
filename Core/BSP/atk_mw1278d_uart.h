@@ -1,19 +1,19 @@
 /**
  ****************************************************************************************************
  * @file        atk_mw1278d_uart.h
- * @author      ÕıµãÔ­×ÓÍÅ¶Ó(ALIENTEK)
+ * @author      æ­£ç‚¹åŸå­å›¢é˜Ÿ(ALIENTEK)
  * @version     V1.0
  * @date        2024-01-28
- * @brief       ATK-MW1278DÄ£¿éUART½Ó¿ÚÇı¶¯´úÂë
- * @license     Copyright (c) 2020-2032, ¹ãÖİÊĞĞÇÒíµç×Ó¿Æ¼¼ÓĞÏŞ¹«Ë¾
+ * @brief       ATK-MW1278Dæ¨¡å—UARTæ¥å£é©±åŠ¨ä»£ç 
+ * @license     Copyright (c) 2020-2032, å¹¿å·å¸‚æ˜Ÿç¿¼ç”µå­ç§‘æŠ€æœ‰é™å…¬å¸
  ****************************************************************************************************
  * @attention
  *
- * ÊµÑéÆ½Ì¨:ÕıµãÔ­×Ó STM32F103¿ª·¢°å
- * ÔÚÏßÊÓÆµ:www.yuanzige.com
- * ¼¼ÊõÂÛÌ³:www.openedv.com
- * ¹«Ë¾ÍøÖ·:www.alientek.com
- * ¹ºÂòµØÖ·:openedv.taobao.com
+ * å®éªŒå¹³å°:æ­£ç‚¹åŸå­ STM32F103å¼€å‘æ¿
+ * åœ¨çº¿è§†é¢‘:www.yuanzige.com
+ * æŠ€æœ¯è®ºå›:www.openedv.com
+ * å…¬å¸ç½‘å€:www.alientek.com
+ * è´­ä¹°åœ°å€:openedv.taobao.com
  *
  ****************************************************************************************************
  */
@@ -24,7 +24,7 @@
 #include "main.h"
 #include "sys.h"
 
-/* Òı½Å¶¨Òå */
+/* å¼•è„šå®šä¹‰ */
 #define ATK_MW1278D_UART_TX_GPIO_PORT           GPIOA
 #define ATK_MW1278D_UART_TX_GPIO_PIN            GPIO_PIN_10
 #define ATK_MW1278D_UART_TX_GPIO_CLK_ENABLE()   do{ __HAL_RCC_GPIOA_CLK_ENABLE(); }while(0)
@@ -42,17 +42,17 @@
 #define ATK_MW1278D_UART_IRQn                   USART1_IRQn
 #define ATK_MW1278D_UART_CLK_ENABLE()           do{ __HAL_RCC_USART1_CLK_ENABLE(); }while(0)
 
-/* UARTÊÕ·¢»º³å´óĞ¡ */
+/* UARTæ”¶å‘ç¼“å†²å¤§å° */
 #define ATK_MW1278D_UART_RX_BUF_SIZE            128
 #define ATK_MW1278D_UART_TX_BUF_SIZE            128
 
-/* ²Ù×÷º¯Êı */
+/* æ“ä½œå‡½æ•° */
 void atk_mw1278d_uart_printf(char *fmt, ...);       /* ATK-MW1278D UART printf */
-void atk_mw1278d_uart_rx_restart(void);             /* ATK-MW1278D UARTÖØĞÂ¿ªÊ¼½ÓÊÕÊı¾İ */
-uint8_t *atk_mw1278d_uart_rx_get_frame(void);       /* »ñÈ¡ATK-MW1278D UART½ÓÊÕµ½µÄÒ»Ö¡Êı¾İ */
-uint16_t atk_mw1278d_uart_rx_get_frame_len(void);   /* »ñÈ¡ATK-MW1278D UART½ÓÊÕµ½µÄÒ»Ö¡Êı¾İµÄ³¤¶È */
-void atk_mw1278d_uart_init(uint32_t baudrate);      /* ATK-MW1278D UART³õÊ¼»¯ */
-void atk_mw1278d_tim_irqhandler(void);              /* ATK-MW1278D TimerÖĞ¶Ï´¦Àíº¯Êı */
-void atk_mw1278d_uart_irqhandler(void);             /* ATK-MW1278D UARTÖĞ¶Ï´¦Àíº¯Êı */
+void atk_mw1278d_uart_rx_restart(void);             /* ATK-MW1278D UARTé‡æ–°å¼€å§‹æ¥æ”¶æ•°æ® */
+uint8_t *atk_mw1278d_uart_rx_get_frame(void);       /* è·å–ATK-MW1278D UARTæ¥æ”¶åˆ°çš„ä¸€å¸§æ•°æ® */
+uint16_t atk_mw1278d_uart_rx_get_frame_len(void);   /* è·å–ATK-MW1278D UARTæ¥æ”¶åˆ°çš„ä¸€å¸§æ•°æ®çš„é•¿åº¦ */
+void atk_mw1278d_uart_init(uint32_t baudrate);      /* ATK-MW1278D UARTåˆå§‹åŒ– */
+void atk_mw1278d_tim_irqhandler(void);              /* ATK-MW1278D Timerä¸­æ–­å¤„ç†å‡½æ•° */
+void atk_mw1278d_uart_irqhandler(void);             /* ATK-MW1278D UARTä¸­æ–­å¤„ç†å‡½æ•° */
 
 #endif

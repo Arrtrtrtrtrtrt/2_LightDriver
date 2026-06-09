@@ -1,19 +1,19 @@
 /**
  ****************************************************************************************************
  * @file        atk_mw1278d.h
- * @author      ÕıµãÔ­×ÓÍÅ¶Ó(ALIENTEK)
+ * @author      æ­£ç‚¹åŸå­å›¢é˜Ÿ(ALIENTEK)
  * @version     V1.0
  * @date        2024-01-28
- * @brief       ATK-MW1278DÄ£¿éÇı¶¯´úÂë
- * @license     Copyright (c) 2020-2032, ¹ãÖİÊĞĞÇÒíµç×Ó¿Æ¼¼ÓĞÏŞ¹«Ë¾
+ * @brief       ATK-MW1278Dæ¨¡å—é©±åŠ¨ä»£ç 
+ * @license     Copyright (c) 2020-2032, å¹¿å·å¸‚æ˜Ÿç¿¼ç”µå­ç§‘æŠ€æœ‰é™å…¬å¸
  ****************************************************************************************************
  * @attention
  *
- * ÊµÑéÆ½Ì¨:ÕıµãÔ­×Ó STM32F103¿ª·¢°å
- * ÔÚÏßÊÓÆµ:www.yuanzige.com
- * ¼¼ÊõÂÛÌ³:www.openedv.com
- * ¹«Ë¾ÍøÖ·:www.alientek.com
- * ¹ºÂòµØÖ·:openedv.taobao.com
+ * å®éªŒå¹³å°:æ­£ç‚¹åŸå­ STM32F103å¼€å‘æ¿
+ * åœ¨çº¿è§†é¢‘:www.yuanzige.com
+ * æŠ€æœ¯è®ºå›:www.openedv.com
+ * å…¬å¸ç½‘å€:www.alientek.com
+ * è´­ä¹°åœ°å€:openedv.taobao.com
  *
  ****************************************************************************************************
  */
@@ -24,10 +24,10 @@
 #include "sys.h"
 #include "atk_mw1278d_uart.h"
 
-/* ATÏìÓ¦µÈ´ı³¬Ê±Ê±¼ä£¨ºÁÃë£© */
+/* ATå“åº”ç­‰å¾…è¶…æ—¶æ—¶é—´ï¼ˆæ¯«ç§’ï¼‰ */
 #define ATK_MW1278D_AT_TIMEOUT  500
 
-/* Òı½Å¶¨Òå */
+/* å¼•è„šå®šä¹‰ */
 #define ATK_MW1278D_AUX_GPIO_PORT           GPIOA
 #define ATK_MW1278D_AUX_GPIO_PIN            GPIO_PIN_11
 #define ATK_MW1278D_AUX_GPIO_CLK_ENABLE()   do{ __HAL_RCC_GPIOA_CLK_ENABLE(); }while(0)
@@ -38,46 +38,46 @@
                                                 __HAL_AFIO_REMAP_SWJ_NOJTAG();  \
                                             }while(0)
 
-/* IO²Ù×÷ */
+/* IOæ“ä½œ */
 #define ATK_MW1278D_AUX()                   HAL_GPIO_ReadPin(ATK_MW1278D_AUX_GPIO_PORT, ATK_MW1278D_AUX_GPIO_PIN)
 #define ATK_MW1278D_MD0(x)                  do{ x ?                                                                                     \
                                                 HAL_GPIO_WritePin(ATK_MW1278D_MD0_GPIO_PORT, ATK_MW1278D_MD0_GPIO_PIN, GPIO_PIN_SET) :  \
                                                 HAL_GPIO_WritePin(ATK_MW1278D_MD0_GPIO_PORT, ATK_MW1278D_MD0_GPIO_PIN, GPIO_PIN_RESET); \
                                             }while(0)
 
-/* Ê¹ÄÜÃ¶¾Ù */
+/* ä½¿èƒ½æšä¸¾ */
 typedef enum
 {
     ATK_MW1278D_DISABLE             = 0x00,
     ATK_MW1278D_ENABLE,
 } atk_mw1278d_enable_t;
 
-/* ·¢Éä¹¦ÂÊÃ¶¾Ù */
+/* å‘å°„åŠŸç‡æšä¸¾ */
 typedef enum
 {
     ATK_MW1278D_TPOWER_11DBM        = 0,   /* 11dBm */
     ATK_MW1278D_TPOWER_14DBM        = 1,   /* 14dBm */
     ATK_MW1278D_TPOWER_17DBM        = 2,   /* 17dBm */
-    ATK_MW1278D_TPOWER_20DBM        = 3,   /* 20dBm£¨Ä¬ÈÏ£© */
+    ATK_MW1278D_TPOWER_20DBM        = 3,   /* 20dBmï¼ˆé»˜è®¤ï¼‰ */
 } atk_mw1278d_tpower_t;
 
-/* ¹¤×÷Ä£Ê½Ã¶¾Ù */
+/* å·¥ä½œæ¨¡å¼æšä¸¾ */
 typedef enum
 {
-    ATK_MW1278D_WORKMODE_NORMAL     = 0,    /* Ò»°ãÄ£Ê½£¨Ä¬ÈÏ£© */
-    ATK_MW1278D_WORKMODE_WAKEUP     = 1,    /* »½ĞÑÄ£Ê½ */
-    ATK_MW1278D_WORKMODE_LOWPOWER   = 2,    /* Ê¡µçÄ£Ê½ */
-    ATK_MW1278D_WORKMODE_SIGNAL     = 3,    /* ĞÅºÅÇ¿¶ÈÄ£Ê½ */
+    ATK_MW1278D_WORKMODE_NORMAL     = 0,    /* ä¸€èˆ¬æ¨¡å¼ï¼ˆé»˜è®¤ï¼‰ */
+    ATK_MW1278D_WORKMODE_WAKEUP     = 1,    /* å”¤é†’æ¨¡å¼ */
+    ATK_MW1278D_WORKMODE_LOWPOWER   = 2,    /* çœç”µæ¨¡å¼ */
+    ATK_MW1278D_WORKMODE_SIGNAL     = 3,    /* ä¿¡å·å¼ºåº¦æ¨¡å¼ */
 } atk_mw1278d_workmode_t;
 
-/* ·¢ÉäÄ£Ê½Ã¶¾Ù */
+/* å‘å°„æ¨¡å¼æšä¸¾ */
 typedef enum
 {
-    ATK_MW1278D_TMODE_TT            = 0,    /* Í¸Ã÷´«Êä£¨Ä¬ÈÏ£© */
-    ATK_MW1278D_TMODE_DT            = 1,    /* ¶¨Ïò´«Êä */
+    ATK_MW1278D_TMODE_TT            = 0,    /* é€æ˜ä¼ è¾“ï¼ˆé»˜è®¤ï¼‰ */
+    ATK_MW1278D_TMODE_DT            = 1,    /* å®šå‘ä¼ è¾“ */
 } atk_mw1278d_tmode_t;
 
-/* ¿ÕÖĞËÙÂÊÃ¶¾Ù */
+/* ç©ºä¸­é€Ÿç‡æšä¸¾ */
 typedef enum
 {
     ATK_MW1278D_WLRATE_0K3          = 0,    /* 0.3Kbps */
@@ -85,17 +85,17 @@ typedef enum
     ATK_MW1278D_WLRATE_2K4          = 2,    /* 2.4Kbps */
     ATK_MW1278D_WLRATE_4K8          = 3,    /* 4.8Kbps */
     ATK_MW1278D_WLRATE_9K6          = 4,    /* 9.6Kbps */
-    ATK_MW1278D_WLRATE_19K2         = 5,    /* 19.2Kbps£¨Ä¬ÈÏ£© */
+    ATK_MW1278D_WLRATE_19K2         = 5,    /* 19.2Kbpsï¼ˆé»˜è®¤ï¼‰ */
 } atk_mw1278d_wlrate_t;
 
-/* ĞİÃßÊ±¼äÃ¶¾Ù */
+/* ä¼‘çœ æ—¶é—´æšä¸¾ */
 typedef enum
 {
-    ATK_MW1278D_WLTIME_1S           = 0,    /* 1Ãë£¨Ä¬ÈÏ£© */
-    ATK_MW1278D_WLTIME_2S           = 1,    /* 2Ãë */
+    ATK_MW1278D_WLTIME_1S           = 0,    /* 1ç§’ï¼ˆé»˜è®¤ï¼‰ */
+    ATK_MW1278D_WLTIME_2S           = 1,    /* 2ç§’ */
 } atk_mw1278d_wltime_t;
 
-/* ´®¿ÚÍ¨ĞÅ²¨ÌØÂÊÃ¶¾Ù */
+/* ä¸²å£é€šä¿¡æ³¢ç‰¹ç‡æšä¸¾ */
 typedef enum
 {
     ATK_MW1278D_UARTRATE_1200BPS    = 0,    /* 1200bps */
@@ -105,41 +105,41 @@ typedef enum
     ATK_MW1278D_UARTRATE_19200BPS   = 4,    /* 19200bps */
     ATK_MW1278D_UARTRATE_38400BPS   = 5,    /* 38400bps */
     ATK_MW1278D_UARTRATE_57600BPS   = 6,    /* 57600bps */
-    ATK_MW1278D_UARTRATE_115200BPS  = 7,    /* 115200bps£¨Ä¬ÈÏ£© */
+    ATK_MW1278D_UARTRATE_115200BPS  = 7,    /* 115200bpsï¼ˆé»˜è®¤ï¼‰ */
 } atk_mw1278d_uartrate_t;
 
-/* ´®¿ÚÍ¨Ñ¶Ğ£ÑéÎ»Ã¶¾Ù */
+/* ä¸²å£é€šè®¯æ ¡éªŒä½æšä¸¾ */
 typedef enum
 {
-    ATK_MW1278D_UARTPARI_NONE       = 0,    /* ÎŞĞ£Ñé£¨Ä¬ÈÏ£© */
-    ATK_MW1278D_UARTPARI_EVEN       = 1,    /* Å¼Ğ£Ñé */
-    ATK_MW1278D_UARTPARI_ODD        = 2,    /* ÆæĞ£Ñé */
+    ATK_MW1278D_UARTPARI_NONE       = 0,    /* æ— æ ¡éªŒï¼ˆé»˜è®¤ï¼‰ */
+    ATK_MW1278D_UARTPARI_EVEN       = 1,    /* å¶æ ¡éªŒ */
+    ATK_MW1278D_UARTPARI_ODD        = 2,    /* å¥‡æ ¡éªŒ */
 } atk_mw1278d_uartpari_t;
 
-/* ´íÎó´úÂë */
-#define ATK_MW1278D_EOK             0       /* Ã»ÓĞ´íÎó */
-#define ATK_MW1278D_ERROR           1       /* Í¨ÓÃ´íÎó */
-#define ATK_MW1278D_ETIMEOUT        2       /* ³¬Ê±´íÎó */
-#define ATK_MW1278D_EINVAL          3       /* ²ÎÊı´íÎó */
-#define ATK_MW1278D_EBUSY           4       /* Ã¦´íÎó */
+/* é”™è¯¯ä»£ç  */
+#define ATK_MW1278D_EOK             0       /* æ²¡æœ‰é”™è¯¯ */
+#define ATK_MW1278D_ERROR           1       /* é€šç”¨é”™è¯¯ */
+#define ATK_MW1278D_ETIMEOUT        2       /* è¶…æ—¶é”™è¯¯ */
+#define ATK_MW1278D_EINVAL          3       /* å‚æ•°é”™è¯¯ */
+#define ATK_MW1278D_EBUSY           4       /* å¿™é”™è¯¯ */
 
-/* ²Ù×÷º¯Êı */
-uint8_t atk_mw1278d_init(uint32_t baudrate);                                                        /* ATK-MW1278D³õÊ¼»¯ */
-void atk_mw1278d_enter_config(void);                                                                /* ATK-MW1278DÄ£¿é½øÈëÅäÖÃÄ£Ê½ */
-void atk_mw1278d_exit_config(void);                                                                 /* ATK-MW1278DÄ£¿é½øÍË³öÖÃÄ£Ê½ */
-uint8_t atk_mw1278d_free(void);                                                                     /* ÅĞ¶ÏATK-MW1278DÄ£¿éÊÇ·ñ¿ÕÏĞ */
-uint8_t atk_mw1278d_send_at_cmd(char *cmd, char *ack, uint32_t timeout);                            /* ÏòATK-MW1278DÄ£¿é·¢ËÍATÖ¸Áî */
-uint8_t atk_mw1278d_at_test(void);                                                                  /* ATK-MW1278DÄ£¿éATÖ¸Áî²âÊÔ */
-uint8_t atk_mw1278d_echo_config(atk_mw1278d_enable_t enable);                                       /* ATK-MW1278DÄ£¿éÖ¸Áî»ØÏÔÅäÖÃ */
-uint8_t atk_mw1278d_sw_reset(void);                                                                 /* ATK-MW1278DÄ£¿éÈí¼ş¸´Î» */
-uint8_t atk_mw1278d_flash_config(atk_mw1278d_enable_t enable);                                      /* ATK-MW1278DÄ£¿é²ÎÊı±£´æÅäÖÃ */
-uint8_t atk_mw1278d_default(void);                                                                  /* ATK-MW1278DÄ£¿é»Ö¸´³ö³§ÅäÖÃ */
-uint8_t atk_mw1278d_addr_config(uint16_t addr);                                                     /* ATK-MW1278DÄ£¿éÉè±¸µØÖ·ÅäÖÃ */
-uint8_t atk_mw1278d_tpower_config(atk_mw1278d_tpower_t tpower);                                     /* ATK-MW1278DÄ£¿é·¢Éä¹¦ÂÊÅäÖÃ */
-uint8_t atk_mw1278d_workmode_config(atk_mw1278d_workmode_t workmode);                               /* ATK-MW1278DÄ£¿é¹¤×÷Ä£Ê½ÅäÖÃ */
-uint8_t atk_mw1278d_tmode_config(atk_mw1278d_tmode_t tmode);                                        /* ATK-MW1278DÄ£¿é·¢ËÍÄ£Ê½ÅäÖÃ */
-uint8_t atk_mw1278d_wlrate_channel_config(atk_mw1278d_wlrate_t wlrate, uint8_t channel);            /* ATK-MW1278DÄ£¿é¿ÕÖĞËÙÂÊºÍĞÅµÀÅäÖÃ */
-uint8_t atk_mw1278d_wltime_config(atk_mw1278d_wltime_t wltime);                                     /* ATK-MW1278DÄ£¿éĞİÃßÊ±¼äÅäÖÃ */
-uint8_t atk_mw1278d_uart_config(atk_mw1278d_uartrate_t baudrate, atk_mw1278d_uartpari_t parity);    /* ATK-MW1278DÄ£¿é´®¿ÚÅäÖÃ */
+/* æ“ä½œå‡½æ•° */
+uint8_t atk_mw1278d_init(uint32_t baudrate);                                                        /* ATK-MW1278Dåˆå§‹åŒ– */
+void atk_mw1278d_enter_config(void);                                                                /* ATK-MW1278Dæ¨¡å—è¿›å…¥é…ç½®æ¨¡å¼ */
+void atk_mw1278d_exit_config(void);                                                                 /* ATK-MW1278Dæ¨¡å—è¿›é€€å‡ºç½®æ¨¡å¼ */
+uint8_t atk_mw1278d_free(void);                                                                     /* åˆ¤æ–­ATK-MW1278Dæ¨¡å—æ˜¯å¦ç©ºé—² */
+uint8_t atk_mw1278d_send_at_cmd(char *cmd, char *ack, uint32_t timeout);                            /* å‘ATK-MW1278Dæ¨¡å—å‘é€ATæŒ‡ä»¤ */
+uint8_t atk_mw1278d_at_test(void);                                                                  /* ATK-MW1278Dæ¨¡å—ATæŒ‡ä»¤æµ‹è¯• */
+uint8_t atk_mw1278d_echo_config(atk_mw1278d_enable_t enable);                                       /* ATK-MW1278Dæ¨¡å—æŒ‡ä»¤å›æ˜¾é…ç½® */
+uint8_t atk_mw1278d_sw_reset(void);                                                                 /* ATK-MW1278Dæ¨¡å—è½¯ä»¶å¤ä½ */
+uint8_t atk_mw1278d_flash_config(atk_mw1278d_enable_t enable);                                      /* ATK-MW1278Dæ¨¡å—å‚æ•°ä¿å­˜é…ç½® */
+uint8_t atk_mw1278d_default(void);                                                                  /* ATK-MW1278Dæ¨¡å—æ¢å¤å‡ºå‚é…ç½® */
+uint8_t atk_mw1278d_addr_config(uint16_t addr);                                                     /* ATK-MW1278Dæ¨¡å—è®¾å¤‡åœ°å€é…ç½® */
+uint8_t atk_mw1278d_tpower_config(atk_mw1278d_tpower_t tpower);                                     /* ATK-MW1278Dæ¨¡å—å‘å°„åŠŸç‡é…ç½® */
+uint8_t atk_mw1278d_workmode_config(atk_mw1278d_workmode_t workmode);                               /* ATK-MW1278Dæ¨¡å—å·¥ä½œæ¨¡å¼é…ç½® */
+uint8_t atk_mw1278d_tmode_config(atk_mw1278d_tmode_t tmode);                                        /* ATK-MW1278Dæ¨¡å—å‘é€æ¨¡å¼é…ç½® */
+uint8_t atk_mw1278d_wlrate_channel_config(atk_mw1278d_wlrate_t wlrate, uint8_t channel);            /* ATK-MW1278Dæ¨¡å—ç©ºä¸­é€Ÿç‡å’Œä¿¡é“é…ç½® */
+uint8_t atk_mw1278d_wltime_config(atk_mw1278d_wltime_t wltime);                                     /* ATK-MW1278Dæ¨¡å—ä¼‘çœ æ—¶é—´é…ç½® */
+uint8_t atk_mw1278d_uart_config(atk_mw1278d_uartrate_t baudrate, atk_mw1278d_uartpari_t parity);    /* ATK-MW1278Dæ¨¡å—ä¸²å£é…ç½® */
 
 #endif

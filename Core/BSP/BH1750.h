@@ -28,37 +28,37 @@ typedef enum{
 
 /*********************END**********************/
 
-#define BHAddWrite     0x46      //´Ó»úµØÖ·+×îºóĞ´·½ÏòÎ»
-#define BHAddRead      0x47      //´Ó»úµØÖ·+×îºó¶Á·½ÏòÎ»
-#define BHPowDown      0x00      //¹Ø±ÕÄ£¿é
-#define BHPowOn        0x01      //´ò¿ªÄ£¿éµÈ´ı²âÁ¿Ö¸Áî
-#define BHReset        0x07      //ÖØÖÃÊı¾İ¼Ä´æÆ÷ÖµÔÚPowerOnÄ£Ê½ÏÂÓĞĞ§
-#define BHModeH1       0x10      //¸ß·Ö±æÂÊ µ¥Î»1lx ²âÁ¿Ê±¼ä120ms
-#define BHModeH2       0x11      //¸ß·Ö±æÂÊÄ£Ê½2 µ¥Î»0.5lx ²âÁ¿Ê±¼ä120ms
-#define BHModeL        0x13      //µÍ·Ö±æÂÊ µ¥Î»4lx ²âÁ¿Ê±¼ä16ms
-#define BHSigModeH     0x20      //Ò»´Î¸ß·Ö±æÂÊ ²âÁ¿ ²âÁ¿ºóÄ£¿é×ªµ½ PowerDownÄ£Ê½
-#define BHSigModeH2    0x21      //Í¬ÉÏÀàËÆ
-#define BHSigModeL     0x23      // ÉÏÀàËÆ
+#define BHAddWrite     0x46      //ä»æœºåœ°å€+æœ€åå†™æ–¹å‘ä½
+#define BHAddRead      0x47      //ä»æœºåœ°å€+æœ€åè¯»æ–¹å‘ä½
+#define BHPowDown      0x00      //å…³é—­æ¨¡å—
+#define BHPowOn        0x01      //æ‰“å¼€æ¨¡å—ç­‰å¾…æµ‹é‡æŒ‡ä»¤
+#define BHReset        0x07      //é‡ç½®æ•°æ®å¯„å­˜å™¨å€¼åœ¨PowerOnæ¨¡å¼ä¸‹æœ‰æ•ˆ
+#define BHModeH1       0x10      //é«˜åˆ†è¾¨ç‡ å•ä½1lx æµ‹é‡æ—¶é—´120ms
+#define BHModeH2       0x11      //é«˜åˆ†è¾¨ç‡æ¨¡å¼2 å•ä½0.5lx æµ‹é‡æ—¶é—´120ms
+#define BHModeL        0x13      //ä½åˆ†è¾¨ç‡ å•ä½4lx æµ‹é‡æ—¶é—´16ms
+#define BHSigModeH     0x20      //ä¸€æ¬¡é«˜åˆ†è¾¨ç‡ æµ‹é‡ æµ‹é‡åæ¨¡å—è½¬åˆ° PowerDownæ¨¡å¼
+#define BHSigModeH2    0x21      //åŒä¸Šç±»ä¼¼
+#define BHSigModeL     0x23      // ä¸Šç±»ä¼¼
 
 void Single_Write_BH1750(uchar REG_Address);
 void BH1750_Init(void);
 void bh_data_send(uint8_t command);
 uint16_t bh_data_read(void);
 
-//IICËùÓĞ²Ù×÷º¯Êı
-void BH1750_IIC_Init(void);                //³õÊ¼»¯IICµÄIO¿Ú				 
-void BH1750_IIC_Start(void);				//·¢ËÍIIC¿ªÊ¼ĞÅºÅ
-void BH1750_IIC_Stop(void);	  			//·¢ËÍIICÍ£Ö¹ĞÅºÅ
-void BH1750_IIC_Ack(void);					//IIC·¢ËÍACKĞÅºÅ
-void BH1750_IIC_NAck(void);				//IIC²»·¢ËÍACKĞÅºÅ
-uint8_t BH1750_IIC_Wait_Ack(void); 				//IICµÈ´ıACKĞÅºÅ
+//IICæ‰€æœ‰æ“ä½œå‡½æ•°
+void BH1750_IIC_Init(void);                //åˆå§‹åŒ–IICçš„IOå£				 
+void BH1750_IIC_Start(void);				//å‘é€IICå¼€å§‹ä¿¡å·
+void BH1750_IIC_Stop(void);	  			//å‘é€IICåœæ­¢ä¿¡å·
+void BH1750_IIC_Ack(void);					//IICå‘é€ACKä¿¡å·
+void BH1750_IIC_NAck(void);				//IICä¸å‘é€ACKä¿¡å·
+uint8_t BH1750_IIC_Wait_Ack(void); 				//IICç­‰å¾…ACKä¿¡å·
 
 //uint8_t BH1750_IIC_Write_Byte(uint8_t Byte);
 //uint8_t BH1750_IIC_Recv_Byte(ACK_STATUS ask_sta);
 
-void BH1750_IIC_Send_Byte(uint8_t txd);			//IIC·¢ËÍÒ»¸ö×Ö½Ú
+void BH1750_IIC_Send_Byte(uint8_t txd);			//IICå‘é€ä¸€ä¸ªå­—èŠ‚
 void BH1750_IIC_Write_One_Byte(uint8_t daddr,uint8_t addr,uint8_t data);
-uint8_t BH1750_IIC_Read_Byte(unsigned char ack);//IIC¶ÁÈ¡Ò»¸ö×Ö½Ú
+uint8_t BH1750_IIC_Read_Byte(unsigned char ack);//IICè¯»å–ä¸€ä¸ªå­—èŠ‚
 uint8_t BH1750_IIC_Read_One_Byte(uint8_t daddr,uint8_t addr);	
 
 #ifdef __cplusplus

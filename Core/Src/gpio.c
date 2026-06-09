@@ -13,7 +13,7 @@
   * PA10  ------>  LoRa_TX (USART1_RX)
   * PA11  ------>  LoRa_AUX
   * PA12  ------>  LoRa_MD0
-  * PB3   ------>  PWM_OUT
+  * PA6   ------>  PWM_OUT
   ******************************************************************************
   */
 /* USER CODE END Header */
@@ -47,8 +47,8 @@ void MX_GPIO_Init(void)
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
-  __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);

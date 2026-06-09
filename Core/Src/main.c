@@ -26,8 +26,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stdio.h"
-#include "string.h"    //Ê¹ÓÃstrlenº¯Êý¼ÆËã×Ö·û´®³¤¶È
-#include "stdlib.h"    //ÓÃÓÚatoiº¯Êý
+#include "string.h"    //ä½¿ç”¨strlenå‡½æ•°è®¡ç®—å­—ç¬¦ä¸²é•¿åº¦
+#include "stdlib.h"    //ç”¨äºŽatoiå‡½æ•°
 #include "sys.h"
 #include "OLED.h"
 #include "delay.h"
@@ -57,27 +57,27 @@ uint16_t light;
 uint8_t buff[128];
 uint8_t *lora_rx_frame;
 
-uint8_t manual_pwm_mode = 0; // ÊÖ¶¯PWM¿ØÖÆÄ£Ê½
-uint8_t manual_pwm_duty = 0; // ÊÖ¶¯PWMÕ¼¿Õ±È
+uint8_t manual_pwm_mode = 0; // æ‰‹åŠ¨PWMæŽ§åˆ¶æ¨¡å¼
+uint8_t manual_pwm_duty = 0; // æ‰‹åŠ¨PWMå ç©ºæ¯”
 
 #define PWM_DUTY_MAX_PERCENT 90.0f
 
-/* PIDÏà¹Ø±äÁ¿ */
+/* PIDç›¸å…³å˜é‡ */
 typedef struct {
   float Kp;
   float Ki;
   float Kd;
-  int target;        // Ä¿±ê¹âÇ¿ (x)
-  int last_error;    // ÉÏ´ÎÎó²î
-  int prev_error;    // ÉÏÉÏ´ÎÎó²î
-  float output;      // PWMÕ¼¿Õ±ÈÊä³ö£¬·¶Î§ 0~90%
+  int target;        // ç›®æ ‡å…‰å¼º (x)
+  int last_error;    // ä¸Šæ¬¡è¯¯å·®
+  int prev_error;    // ä¸Šä¸Šæ¬¡è¯¯å·®
+  float output;      // PWMå ç©ºæ¯”è¾“å‡ºï¼ŒèŒƒå›´ 0~90%
 }PID_Controller;
 
 PID_Controller light_pid = {
-  .Kp = 0.001f,      // ½µµÍ±ÈÀýÏµÊý£¬·ÀÖ¹¾çÁÒÕðµ´
-  .Ki = 0.0005f,     // ½µµÍ»ý·ÖÏµÊý£¬ÈÃ²½½ø¸üÆ½»º
-  .Kd = 0.001f,      // ½µµÍÎ¢·ÖÏµÊý
-  .target = 1,       // ³õÊ¼Ä¿±ê¹âÇ¿Öµ
+  .Kp = 0.001f,      // é™ä½Žæ¯”ä¾‹ç³»æ•°ï¼Œé˜²æ­¢å‰§çƒˆéœ‡è¡
+  .Ki = 0.0005f,     // é™ä½Žç§¯åˆ†ç³»æ•°ï¼Œè®©æ­¥è¿›æ›´å¹³ç¼“
+  .Kd = 0.001f,      // é™ä½Žå¾®åˆ†ç³»æ•°
+  .target = 1,       // åˆå§‹ç›®æ ‡å…‰å¼ºå€¼
   .last_error = 0,
   .prev_error = 0,
   .output = 0.0f
@@ -127,13 +127,14 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   MX_TIM2_Init();
+  MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
   OLED_Init();
   BH1750_Init();
   LoRa_Init();
-  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // PB3 ¶ÔÓ¦ TIM2_CH2
+  HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1); // PA6 å¯¹åº” TIM3_CH1
 
-  Delay_ms(200); // Ôö¼Ó³õÊ¼ÑÓÊ±£¬µÈ´ý´«¸ÐÆ÷ÉÏµç²âÁ¿Íê³É
+  Delay_ms(200); // å¢žåŠ åˆå§‹å»¶æ—¶ï¼Œç­‰å¾…ä¼ æ„Ÿå™¨ä¸Šç”µæµ‹é‡å®Œæˆ
   OLED_Clear();
   OLED_ShowString(1, 2, "Light:");
 
@@ -146,7 +147,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* ´¦ÀíLoRa½ÓÊÕ£¬¸üÐÂÄ¿±êÖµ */
+    /* å¤„ç†LoRaæŽ¥æ”¶ï¼Œæ›´æ–°ç›®æ ‡å€¼ */
     lora_rx_frame = LoRa_GetRxFrame();
     if (lora_rx_frame != NULL)
     {
@@ -161,19 +162,19 @@ int main(void)
       }
       else
       {
-        // ¼ÙÉèÉÏÎ»»ú·¢ËÍµÄÊÇ´¿Êý×Ö×Ö·û´® (ÀýÈç "30000")£¬Ö±½Ó×ª»»ÎªÕûÊý
+        // å‡è®¾ä¸Šä½æœºå‘é€çš„æ˜¯çº¯æ•°å­—å­—ç¬¦ä¸² (ä¾‹å¦‚ "30000")ï¼Œç›´æŽ¥è½¬æ¢ä¸ºæ•´æ•°
         int new_target = atoi((char *)lora_rx_frame);
         
-        // ¼òµ¥µÄÂË´í»úÖÆ£ºÖ»ÓÐµ±½ÓÊÕµ½µÄÊýÖµÔÚºÏÀí·¶Î§ÄÚ²Å¸üÐÂÄ¿±êÖµ
+        // ç®€å•çš„æ»¤é”™æœºåˆ¶ï¼šåªæœ‰å½“æŽ¥æ”¶åˆ°çš„æ•°å€¼åœ¨åˆç†èŒƒå›´å†…æ‰æ›´æ–°ç›®æ ‡å€¼
         if (new_target > 0 && new_target <= 65535) 
         {
           manual_pwm_mode = 0;
           light_pid.target = new_target;
         }
       }
-      // ³¢ÊÔ»ØÏÔ½ÓÊÕµ½µÄÖ¸Áî£¨Èç¹ûÄ£¿éÃ¦Âµ¾ÍËæËü¶ªÆú£¬²»Ç¿Çó£©
+      // å°è¯•å›žæ˜¾æŽ¥æ”¶åˆ°çš„æŒ‡ä»¤ï¼ˆå¦‚æžœæ¨¡å—å¿™ç¢Œå°±éšå®ƒä¸¢å¼ƒï¼Œä¸å¼ºæ±‚ï¼‰
       LoRa_SendString((char *)lora_rx_frame); 
-      // ÎÞÂÛ»ØÏÔÊÇ·ñ³É¹¦£¬´¦ÀíÍêµ±Ç°Ö¡ºó£¬±ØÐëÎÞÌõ¼þÖØÆô½ÓÊÕ×´Ì¬»ú
+      // æ— è®ºå›žæ˜¾æ˜¯å¦æˆåŠŸï¼Œå¤„ç†å®Œå½“å‰å¸§åŽï¼Œå¿…é¡»æ— æ¡ä»¶é‡å¯æŽ¥æ”¶çŠ¶æ€æœº
       LoRa_RestartRx();
     }
 
@@ -184,56 +185,56 @@ int main(void)
     Delay_ms(100);
 
 
-    /* ´øËÀÇøµÄ PID Ëã·¨¼ÆËã */
+    /* å¸¦æ­»åŒºçš„ PID ç®—æ³•è®¡ç®— */
     if (manual_pwm_mode)
     {
       light_pid.output = manual_pwm_duty;
     }
     else
     {
-      int error = light_pid.target - light; // ¼ÆËãÆ«²î
+      int error = light_pid.target - light; // è®¡ç®—åå·®
       
-      /* ËÀÇøÒÖÖÆÂß¼­£ºµ±¹âÇ¿´ïµ½Ä¿±êÖµ ¡À200 ·¶Î§Ö®ÄÚÊ±£¬ÍêÈ«Í£Ö¹ PID µÄ²ÎÊý¸üÐÂºÍ PWM Êä³öµ÷½Ú */
+      /* æ­»åŒºæŠ‘åˆ¶é€»è¾‘ï¼šå½“å…‰å¼ºè¾¾åˆ°ç›®æ ‡å€¼ Â±200 èŒƒå›´ä¹‹å†…æ—¶ï¼Œå®Œå…¨åœæ­¢ PID çš„å‚æ•°æ›´æ–°å’Œ PWM è¾“å‡ºè°ƒèŠ‚ */
       if (error >= -200 && error <= 200)
       {
-        /* ÔÚËÀÇøÄÚ£¬ÎÒÃÇËäÈ»²»¸Ä±äÕ¼¿Õ±ÈÊä³ö£¬µ«±ØÐëÇå¿ÕÀúÊ·Îó²î¡£
-           ÕâÑùÉè¼ÆÊÇÎªÁË±ÜÃâµ±ÏµÍ³ÍÑÀëËÀÇøÖØÐÂÆðµ÷Ê±£¬
-           ÓÉÓÚÉÏÒ»´Î£¨ºÜ¾ÃÖ®Ç°£©ÒÅÁôµÄ last_error µ¼ÖÂ P ÏîºÍ D Ïî²úÉú¶¸È»µÄÒì³£Ìø±ä¡£*/
+        /* åœ¨æ­»åŒºå†…ï¼Œæˆ‘ä»¬è™½ç„¶ä¸æ”¹å˜å ç©ºæ¯”è¾“å‡ºï¼Œä½†å¿…é¡»æ¸…ç©ºåŽ†å²è¯¯å·®ã€‚
+           è¿™æ ·è®¾è®¡æ˜¯ä¸ºäº†é¿å…å½“ç³»ç»Ÿè„±ç¦»æ­»åŒºé‡æ–°èµ·è°ƒæ—¶ï¼Œ
+           ç”±äºŽä¸Šä¸€æ¬¡ï¼ˆå¾ˆä¹…ä¹‹å‰ï¼‰é—ç•™çš„ last_error å¯¼è‡´ P é¡¹å’Œ D é¡¹äº§ç”Ÿé™¡ç„¶çš„å¼‚å¸¸è·³å˜ã€‚*/
         light_pid.last_error = 0;
         light_pid.prev_error = 0;
       }
       else
       {
-        /* ÔöÁ¿Ê½ PID ¹«Ê½ */
+        /* å¢žé‡å¼ PID å…¬å¼ */
         float p_inc = light_pid.Kp * (error - light_pid.last_error);
         float i_inc = light_pid.Ki * error;
         float d_inc = light_pid.Kd * (error - 2 * light_pid.last_error + light_pid.prev_error);
         
         float inc = p_inc + i_inc + d_inc;
         
-        /* ÏÞÖÆµ¥´Î PWM ±ä»¯Á¿£¬·ÀÖ¹Êä³ö¾çÁÒ°Ú¶¯£¨ÉÁË¸£© */
+        /* é™åˆ¶å•æ¬¡ PWM å˜åŒ–é‡ï¼Œé˜²æ­¢è¾“å‡ºå‰§çƒˆæ‘†åŠ¨ï¼ˆé—ªçƒï¼‰ */
         if (inc > 5.0f) inc = 5.0f;
         if (inc < -5.0f) inc = -5.0f;
         
         light_pid.output += inc;
         
-        /* Õý³£µ÷¹âÊ±£¬ÍÆ½ø¼ÇÂ¼ÀúÊ·Îó²î */
+        /* æ­£å¸¸è°ƒå…‰æ—¶ï¼ŒæŽ¨è¿›è®°å½•åŽ†å²è¯¯å·® */
         light_pid.prev_error = light_pid.last_error;
         light_pid.last_error = error;
       }
       
-      /* Õ¼¿Õ±ÈÏÞ·ù (0% ~ 90%) Óë PWM ¼Ä´æÆ÷¸üÐÂ */
+      /* å ç©ºæ¯”é™å¹… (0% ~ 90%) ä¸Ž PWM å¯„å­˜å™¨æ›´æ–° */
       if (light_pid.output > PWM_DUTY_MAX_PERCENT) light_pid.output = PWM_DUTY_MAX_PERCENT;
       if (light_pid.output < 0.0f)  light_pid.output = 0.0f;
     }
 
-    uint32_t timer_arr = __HAL_TIM_GET_AUTORELOAD(&htim2) + 1;
+    uint32_t timer_arr = __HAL_TIM_GET_AUTORELOAD(&htim3) + 1;
     const float pwm_duty_percent = light_pid.output;
     uint32_t pwm_ccr = (uint32_t)((pwm_duty_percent / 100.0f) * timer_arr);
     
-    // ¸üÐÂ¶¨Ê±Æ÷µÄ±È½ÏÖµÀ´¸Ä±äÕ¼¿Õ±È
-    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, pwm_ccr);
-    sprintf((char *)buff,"¹âÕÕ£º%5d lx\r\nPWM£º%3d%%\r\n\r\n",
+    // æ›´æ–°å®šæ—¶å™¨çš„æ¯”è¾ƒå€¼æ¥æ”¹å˜å ç©ºæ¯”
+    __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, pwm_ccr);
+    sprintf((char *)buff,"å…‰ç…§ï¼š%5d lx\r\nPWMï¼š%3d%%\r\n\r\n",
           light, (int)pwm_duty_percent);
     LoRa_SendString((char *)buff);
     Delay_ms(100);
@@ -298,8 +299,7 @@ void Error_Handler(void)
   }
   /* USER CODE END Error_Handler_Debug */
 }
-
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
 /**
   * @brief  Reports the name of the source file and the source line number
   *         where the assert_param error has occurred.

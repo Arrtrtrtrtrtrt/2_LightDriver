@@ -4,7 +4,7 @@
 
 #define OLED_I2C_DELAY()  do { volatile uint32_t t=30; while(t--) __NOP(); } while(0)
 
-/*Òı½Å³õÊ¼»¯*/
+/*å¼•è„šåˆå§‹åŒ–*/
 void OLED_I2C_Init(void)
 {
 	OLED_W_SCL(1);
@@ -12,7 +12,7 @@ void OLED_I2C_Init(void)
 	OLED_I2C_DELAY();
 }
 
-/*I2C¿ªÊ¼*/
+/*I2Cå¼€å§‹*/
 void OLED_I2C_Start(void)
 {
 	OLED_W_SDA(1);
@@ -24,7 +24,7 @@ void OLED_I2C_Start(void)
 	OLED_I2C_DELAY();
 }
 
-/*I2CÍ£Ö¹*/
+/*I2Cåœæ­¢*/
 void OLED_I2C_Stop(void)
 {
 	OLED_W_SDA(0);
@@ -35,7 +35,7 @@ void OLED_I2C_Stop(void)
 	OLED_I2C_DELAY();
 }
 
-/*I2C·¢ËÍÒ»¸ö×Ö½Ú*/
+/*I2Cå‘é€ä¸€ä¸ªå­—èŠ‚*/
 void OLED_I2C_SendByte(uint8_t Byte)
 {
 	uint8_t i;
@@ -48,44 +48,44 @@ void OLED_I2C_SendByte(uint8_t Byte)
 		OLED_W_SCL(0);
 		OLED_I2C_DELAY();
 	}
-	OLED_W_SCL(1); 	//¶îÍâµÄÒ»¸öÊ±ÖÓ£¬²»´¦ÀíÓ¦´ğĞÅºÅ
+	OLED_W_SCL(1); 	//é¢å¤–çš„ä¸€ä¸ªæ—¶é’Ÿï¼Œä¸å¤„ç†åº”ç­”ä¿¡å·
 	OLED_I2C_DELAY();
 	OLED_W_SCL(0);
 }
 
-/*OLEDĞ´ÃüÁî*/
+/*OLEDå†™å‘½ä»¤*/
 void OLED_WriteCommand(uint8_t Command)
 {
 	OLED_I2C_Start();
-	OLED_I2C_SendByte(0x78);		//´Ó»úµØÖ·
-	OLED_I2C_SendByte(0x00);		//Ğ´ÃüÁî
+	OLED_I2C_SendByte(0x78);		//ä»æœºåœ°å€
+	OLED_I2C_SendByte(0x00);		//å†™å‘½ä»¤
 	OLED_I2C_SendByte(Command); 
 	OLED_I2C_Stop();
 }
 
-/*OLEDĞ´Êı¾İ*/
+/*OLEDå†™æ•°æ®*/
 void OLED_WriteData(uint8_t Data)
 {
 	OLED_I2C_Start();
-	OLED_I2C_SendByte(0x78);		//´Ó»úµØÖ·
-	OLED_I2C_SendByte(0x40);		//Ğ´Êı¾İ
+	OLED_I2C_SendByte(0x78);		//ä»æœºåœ°å€
+	OLED_I2C_SendByte(0x40);		//å†™æ•°æ®
 	OLED_I2C_SendByte(Data);
 	OLED_I2C_Stop();
 }
 
 /*
-  OLEDÉèÖÃ¹â±êÎ»ÖÃ£º
-  Y ÒÔ×óÉÏ½ÇÎªÔ­µã£¬ÏòÏÂ·½ÏòµÄ×ø±ê£¬·¶Î§£º0~7£»
-  X ÒÔ×óÉÏ½ÇÎªÔ­µã£¬ÏòÓÒ·½ÏòµÄ×ø±ê£¬·¶Î§£º0~127
+  OLEDè®¾ç½®å…‰æ ‡ä½ç½®ï¼š
+  Y ä»¥å·¦ä¸Šè§’ä¸ºåŸç‚¹ï¼Œå‘ä¸‹æ–¹å‘çš„åæ ‡ï¼ŒèŒƒå›´ï¼š0~7ï¼›
+  X ä»¥å·¦ä¸Šè§’ä¸ºåŸç‚¹ï¼Œå‘å³æ–¹å‘çš„åæ ‡ï¼ŒèŒƒå›´ï¼š0~127
 */
 void OLED_SetCursor(uint8_t Y, uint8_t X)
 {
-	OLED_WriteCommand(0xB0 | Y);					//ÉèÖÃYÎ»ÖÃ
-	OLED_WriteCommand(0x10 | ((X & 0xF0) >> 4));	//ÉèÖÃXÎ»ÖÃ¸ß4Î»
-	OLED_WriteCommand(0x02 | (X & 0x0F));			//ÉèÖÃXÎ»ÖÃµÍ4Î»
+	OLED_WriteCommand(0xB0 | Y);					//è®¾ç½®Yä½ç½®
+	OLED_WriteCommand(0x10 | ((X & 0xF0) >> 4));	//è®¾ç½®Xä½ç½®é«˜4ä½
+	OLED_WriteCommand(0x02 | (X & 0x0F));			//è®¾ç½®Xä½ç½®ä½4ä½
 }
 
-/*OLEDÇåÆÁ*/
+/*OLEDæ¸…å±*/
 void OLED_Clear(void)
 {  
 	uint8_t i, j;
@@ -100,31 +100,31 @@ void OLED_Clear(void)
 }
 
 /*
-  OLEDÏÔÊ¾Ò»¸ö×Ö·û
-  Line ĞĞÎ»ÖÃ£¬·¶Î§£º1~4
-  Column ÁĞÎ»ÖÃ£¬·¶Î§£º1~16
-  Char ÒªÏÔÊ¾µÄÒ»¸ö×Ö·û£¬·¶Î§£ºASCII¿É¼û×Ö·û
+  OLEDæ˜¾ç¤ºä¸€ä¸ªå­—ç¬¦
+  Line è¡Œä½ç½®ï¼ŒèŒƒå›´ï¼š1~4
+  Column åˆ—ä½ç½®ï¼ŒèŒƒå›´ï¼š1~16
+  Char è¦æ˜¾ç¤ºçš„ä¸€ä¸ªå­—ç¬¦ï¼ŒèŒƒå›´ï¼šASCIIå¯è§å­—ç¬¦
 */
 void OLED_ShowChar(uint8_t Line, uint8_t Column, char Char)
 {      	
 	uint8_t i;
-	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8);		//ÉèÖÃ¹â±êÎ»ÖÃÔÚÉÏ°ë²¿·Ö
+	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8);		//è®¾ç½®å…‰æ ‡ä½ç½®åœ¨ä¸ŠåŠéƒ¨åˆ†
 	for (i = 0; i < 8; i++)
 	{
-		OLED_WriteData(OLED_F8x16[Char - ' '][i]);			//ÏÔÊ¾ÉÏ°ë²¿·ÖÄÚÈİ
+		OLED_WriteData(OLED_F8x16[Char - ' '][i]);			//æ˜¾ç¤ºä¸ŠåŠéƒ¨åˆ†å†…å®¹
 	}
-	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8);	//ÉèÖÃ¹â±êÎ»ÖÃÔÚÏÂ°ë²¿·Ö
+	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8);	//è®¾ç½®å…‰æ ‡ä½ç½®åœ¨ä¸‹åŠéƒ¨åˆ†
 	for (i = 0; i < 8; i++)
 	{
-		OLED_WriteData(OLED_F8x16[Char - ' '][i + 8]);		//ÏÔÊ¾ÏÂ°ë²¿·ÖÄÚÈİ
+		OLED_WriteData(OLED_F8x16[Char - ' '][i + 8]);		//æ˜¾ç¤ºä¸‹åŠéƒ¨åˆ†å†…å®¹
 	}
 }
 
 /*
-  OLEDÏÔÊ¾×Ö·û´®
-  Line ÆğÊ¼ĞĞÎ»ÖÃ£¬·¶Î§£º1~4
-  Column ÆğÊ¼ÁĞÎ»ÖÃ£¬·¶Î§£º1~16
-  String ÒªÏÔÊ¾µÄ×Ö·û´®£¬·¶Î§£ºASCII¿É¼û×Ö·û
+  OLEDæ˜¾ç¤ºå­—ç¬¦ä¸²
+  Line èµ·å§‹è¡Œä½ç½®ï¼ŒèŒƒå›´ï¼š1~4
+  Column èµ·å§‹åˆ—ä½ç½®ï¼ŒèŒƒå›´ï¼š1~16
+  String è¦æ˜¾ç¤ºçš„å­—ç¬¦ä¸²ï¼ŒèŒƒå›´ï¼šASCIIå¯è§å­—ç¬¦
 */
 void OLED_ShowString(uint8_t Line, uint8_t Column, char *String)
 {
@@ -145,8 +145,8 @@ void OLED_ShowStringWithLength(uint8_t Line, uint8_t Column, char *String, uint8
 }
 
 /*
-  OLED´Î·½º¯Êı
-  ·µ»ØÖµµÈÓÚXµÄY´Î·½
+  OLEDæ¬¡æ–¹å‡½æ•°
+  è¿”å›å€¼ç­‰äºXçš„Yæ¬¡æ–¹
 */
 uint32_t OLED_Pow(uint32_t X, uint32_t Y)
 {
@@ -159,11 +159,11 @@ uint32_t OLED_Pow(uint32_t X, uint32_t Y)
 }
 
 /*
-  OLEDÏÔÊ¾Êı×Ö£¨Ê®½øÖÆ£¬ÕıÊı£©
-  Line ÆğÊ¼ĞĞÎ»ÖÃ£¬·¶Î§£º1~4
-  Column ÆğÊ¼ÁĞÎ»ÖÃ£¬·¶Î§£º1~16
-  Number ÒªÏÔÊ¾µÄÊı×Ö£¬·¶Î§£º0~4294967295
-  Length ÒªÏÔÊ¾Êı×ÖµÄ³¤¶È£¬·¶Î§£º1~10
+  OLEDæ˜¾ç¤ºæ•°å­—ï¼ˆåè¿›åˆ¶ï¼Œæ­£æ•°ï¼‰
+  Line èµ·å§‹è¡Œä½ç½®ï¼ŒèŒƒå›´ï¼š1~4
+  Column èµ·å§‹åˆ—ä½ç½®ï¼ŒèŒƒå›´ï¼š1~16
+  Number è¦æ˜¾ç¤ºçš„æ•°å­—ï¼ŒèŒƒå›´ï¼š0~4294967295
+  Length è¦æ˜¾ç¤ºæ•°å­—çš„é•¿åº¦ï¼ŒèŒƒå›´ï¼š1~10
 */
 void OLED_ShowNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 {
@@ -175,11 +175,11 @@ void OLED_ShowNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 }
 
 /*
-  OLEDÏÔÊ¾Êı×Ö£¨Ê®½øÖÆ£¬´ø·ûºÅÊı£©
-  Line ÆğÊ¼ĞĞÎ»ÖÃ£¬·¶Î§£º1~4
-  Column ÆğÊ¼ÁĞÎ»ÖÃ£¬·¶Î§£º1~16
-  Number ÒªÏÔÊ¾µÄÊı×Ö£¬·¶Î§£º-2147483648~2147483647
-  Length ÒªÏÔÊ¾Êı×ÖµÄ³¤¶È£¬·¶Î§£º1~10
+  OLEDæ˜¾ç¤ºæ•°å­—ï¼ˆåè¿›åˆ¶ï¼Œå¸¦ç¬¦å·æ•°ï¼‰
+  Line èµ·å§‹è¡Œä½ç½®ï¼ŒèŒƒå›´ï¼š1~4
+  Column èµ·å§‹åˆ—ä½ç½®ï¼ŒèŒƒå›´ï¼š1~16
+  Number è¦æ˜¾ç¤ºçš„æ•°å­—ï¼ŒèŒƒå›´ï¼š-2147483648~2147483647
+  Length è¦æ˜¾ç¤ºæ•°å­—çš„é•¿åº¦ï¼ŒèŒƒå›´ï¼š1~10
 */
 void OLED_ShowSignedNum(uint8_t Line, uint8_t Column, int32_t Number, uint8_t Length)
 {
@@ -202,11 +202,11 @@ void OLED_ShowSignedNum(uint8_t Line, uint8_t Column, int32_t Number, uint8_t Le
 }
 
 /*
-  OLEDÏÔÊ¾Êı×Ö£¨Ê®Áù½øÖÆ£¬ÕıÊı£©
-  Line ÆğÊ¼ĞĞÎ»ÖÃ£¬·¶Î§£º1~4
-  Column ÆğÊ¼ÁĞÎ»ÖÃ£¬·¶Î§£º1~16
-  Number ÒªÏÔÊ¾µÄÊı×Ö£¬·¶Î§£º0~0xFFFFFFFF
-  Length ÒªÏÔÊ¾Êı×ÖµÄ³¤¶È£¬·¶Î§£º1~8
+  OLEDæ˜¾ç¤ºæ•°å­—ï¼ˆåå…­è¿›åˆ¶ï¼Œæ­£æ•°ï¼‰
+  Line èµ·å§‹è¡Œä½ç½®ï¼ŒèŒƒå›´ï¼š1~4
+  Column èµ·å§‹åˆ—ä½ç½®ï¼ŒèŒƒå›´ï¼š1~16
+  Number è¦æ˜¾ç¤ºçš„æ•°å­—ï¼ŒèŒƒå›´ï¼š0~0xFFFFFFFF
+  Length è¦æ˜¾ç¤ºæ•°å­—çš„é•¿åº¦ï¼ŒèŒƒå›´ï¼š1~8
 */
 void OLED_ShowHexNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 {
@@ -226,11 +226,11 @@ void OLED_ShowHexNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Leng
 }
 
 /*
-  OLEDÏÔÊ¾Êı×Ö£¨¶ş½øÖÆ£¬ÕıÊı£©
-  Line ÆğÊ¼ĞĞÎ»ÖÃ£¬·¶Î§£º1~4
-  Column ÆğÊ¼ÁĞÎ»ÖÃ£¬·¶Î§£º1~16
-  Number ÒªÏÔÊ¾µÄÊı×Ö£¬·¶Î§£º0~1111 1111 1111 1111
-  Length ÒªÏÔÊ¾Êı×ÖµÄ³¤¶È£¬·¶Î§£º1~16
+  OLEDæ˜¾ç¤ºæ•°å­—ï¼ˆäºŒè¿›åˆ¶ï¼Œæ­£æ•°ï¼‰
+  Line èµ·å§‹è¡Œä½ç½®ï¼ŒèŒƒå›´ï¼š1~4
+  Column èµ·å§‹åˆ—ä½ç½®ï¼ŒèŒƒå›´ï¼š1~16
+  Number è¦æ˜¾ç¤ºçš„æ•°å­—ï¼ŒèŒƒå›´ï¼š0~1111 1111 1111 1111
+  Length è¦æ˜¾ç¤ºæ•°å­—çš„é•¿åº¦ï¼ŒèŒƒå›´ï¼š1~16
 */
 void OLED_ShowBinNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
 {
@@ -244,69 +244,69 @@ void OLED_ShowBinNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Leng
 void OLED_ShowCC_F16x16(uint8_t Line, uint8_t Column, uint8_t num)
 {      	
 	uint8_t i;
-	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8);		//ÉèÖÃ¹â±êÎ»ÖÃÔÚÉÏ°ë²¿·Ö
+	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8);		//è®¾ç½®å…‰æ ‡ä½ç½®åœ¨ä¸ŠåŠéƒ¨åˆ†
 	for (i = 0; i < 16; i++)
 	{
-		OLED_WriteData(CC_F16x16[num*2][i]);			//ÏÔÊ¾ÉÏ°ë²¿·ÖÄÚÈİ
+		OLED_WriteData(CC_F16x16[num*2][i]);			//æ˜¾ç¤ºä¸ŠåŠéƒ¨åˆ†å†…å®¹
 	}
-	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8);	//ÉèÖÃ¹â±êÎ»ÖÃÔÚÏÂ°ë²¿·Ö
+	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8);	//è®¾ç½®å…‰æ ‡ä½ç½®åœ¨ä¸‹åŠéƒ¨åˆ†
 	for (i = 0; i < 16; i++)
 	{
-		OLED_WriteData(CC_F16x16[num*2][i + 16]);		//ÏÔÊ¾ÏÂ°ë²¿·ÖÄÚÈİ
+		OLED_WriteData(CC_F16x16[num*2][i + 16]);		//æ˜¾ç¤ºä¸‹åŠéƒ¨åˆ†å†…å®¹
 	}
 }
 
-/*OLED³õÊ¼»¯*/
+/*OLEDåˆå§‹åŒ–*/
 void OLED_Init(void)
 {
 	uint32_t i, j;
 	
-	for (i = 0; i < 1000; i++)			//ÉÏµçÑÓÊ±
+	for (i = 0; i < 1000; i++)			//ä¸Šç”µå»¶æ—¶
 	{
 		for (j = 0; j < 1000; j++);
 	}
 	
-	OLED_I2C_Init();			//¶Ë¿Ú³õÊ¼»¯
+	OLED_I2C_Init();			//ç«¯å£åˆå§‹åŒ–
 	
-	OLED_WriteCommand(0xAE);	//¹Ø±ÕÏÔÊ¾
+	OLED_WriteCommand(0xAE);	//å…³é—­æ˜¾ç¤º
 	
-	OLED_WriteCommand(0xD5);	//ÉèÖÃÏÔÊ¾Ê±ÖÓ·ÖÆµ±È/Õñµ´Æ÷ÆµÂÊ
+	OLED_WriteCommand(0xD5);	//è®¾ç½®æ˜¾ç¤ºæ—¶é’Ÿåˆ†é¢‘æ¯”/æŒ¯è¡å™¨é¢‘ç‡
 	OLED_WriteCommand(0x80);
 	
-	OLED_WriteCommand(0xA8);	//ÉèÖÃ¶àÂ·¸´ÓÃÂÊ
+	OLED_WriteCommand(0xA8);	//è®¾ç½®å¤šè·¯å¤ç”¨ç‡
 	OLED_WriteCommand(0x3F);
 	
-	OLED_WriteCommand(0xD3);	//ÉèÖÃÏÔÊ¾Æ«ÒÆ
+	OLED_WriteCommand(0xD3);	//è®¾ç½®æ˜¾ç¤ºåç§»
 	OLED_WriteCommand(0x00);
 	
-	OLED_WriteCommand(0x40);	//ÉèÖÃÏÔÊ¾¿ªÊ¼ĞĞ
+	OLED_WriteCommand(0x40);	//è®¾ç½®æ˜¾ç¤ºå¼€å§‹è¡Œ
 	
-	OLED_WriteCommand(0xA1);	//ÉèÖÃ×óÓÒ·½Ïò£¬0xA1Õı³£ 0xA0×óÓÒ·´ÖÃ
+	OLED_WriteCommand(0xA1);	//è®¾ç½®å·¦å³æ–¹å‘ï¼Œ0xA1æ­£å¸¸ 0xA0å·¦å³åç½®
 	
-	OLED_WriteCommand(0xC8);	//ÉèÖÃÉÏÏÂ·½Ïò£¬0xC8Õı³£ 0xC0ÉÏÏÂ·´ÖÃ
+	OLED_WriteCommand(0xC8);	//è®¾ç½®ä¸Šä¸‹æ–¹å‘ï¼Œ0xC8æ­£å¸¸ 0xC0ä¸Šä¸‹åç½®
 
-	OLED_WriteCommand(0xDA);	//ÉèÖÃCOMÒı½ÅÓ²¼şÅäÖÃ
+	OLED_WriteCommand(0xDA);	//è®¾ç½®COMå¼•è„šç¡¬ä»¶é…ç½®
 	OLED_WriteCommand(0x12);
 	
-	OLED_WriteCommand(0x81);	//ÉèÖÃ¶Ô±È¶È¿ØÖÆ
+	OLED_WriteCommand(0x81);	//è®¾ç½®å¯¹æ¯”åº¦æ§åˆ¶
 	OLED_WriteCommand(0xCF);
 
-	OLED_WriteCommand(0xD9);	//ÉèÖÃÔ¤³äµçÖÜÆÚ
+	OLED_WriteCommand(0xD9);	//è®¾ç½®é¢„å……ç”µå‘¨æœŸ
 	OLED_WriteCommand(0xF1);
 
-	OLED_WriteCommand(0xDB);	//ÉèÖÃVCOMHÈ¡ÏûÑ¡Ôñ¼¶±ğ
+	OLED_WriteCommand(0xDB);	//è®¾ç½®VCOMHå–æ¶ˆé€‰æ‹©çº§åˆ«
 	OLED_WriteCommand(0x30);
 
-	OLED_WriteCommand(0xA4);	//ÉèÖÃÕû¸öÏÔÊ¾´ò¿ª/¹Ø±Õ
+	OLED_WriteCommand(0xA4);	//è®¾ç½®æ•´ä¸ªæ˜¾ç¤ºæ‰“å¼€/å…³é—­
 
-	OLED_WriteCommand(0xA6);	//ÉèÖÃÕı³£/µ¹×ªÏÔÊ¾
+	OLED_WriteCommand(0xA6);	//è®¾ç½®æ­£å¸¸/å€’è½¬æ˜¾ç¤º
 
-	OLED_WriteCommand(0x8D);	//ÉèÖÃ³äµç±Ã
+	OLED_WriteCommand(0x8D);	//è®¾ç½®å……ç”µæ³µ
 	OLED_WriteCommand(0x14);
 
-	OLED_WriteCommand(0xAF);	//¿ªÆôÏÔÊ¾
+	OLED_WriteCommand(0xAF);	//å¼€å¯æ˜¾ç¤º
 		
-	OLED_Clear();				//OLEDÇåÆÁ
+	OLED_Clear();				//OLEDæ¸…å±
 }
 
 

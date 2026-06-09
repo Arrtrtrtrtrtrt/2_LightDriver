@@ -2,7 +2,7 @@
 #include "delay.h"
 
 /**
-**  IIC��ʼ��
+**  IIC初始化
 **/
 void BH1750_IIC_Init(void)
 {
@@ -11,7 +11,7 @@ void BH1750_IIC_Init(void)
 }
 
 /**
-**  ����SDAΪ���
+**  设置SDA为输出
 **/
 void SDA_OUT(void)
 {
@@ -24,7 +24,7 @@ void SDA_OUT(void)
 
 
 /**
-**  ����SDAΪ����
+**  设置SDA为输入
 **/
 void SDA_IN(void)
 {
@@ -38,11 +38,11 @@ void SDA_IN(void)
 
 void Single_Write_BH1750(uchar REG_Address)
 {
-	BH1750_IIC_Start();                  //��ʼ�ź�
-	BH1750_IIC_Send_Byte(BHAddWrite);   //�����豸��ַ+д�ź�
-	BH1750_IIC_Send_Byte(REG_Address);    //�ڲ��Ĵ�����ַ��
-	//BH1750_SendByte(REG_data); 	//�ڲ��Ĵ������ݣ�
-	BH1750_IIC_Stop();                   //����ֹͣ�ź�
+	BH1750_IIC_Start();                  //起始信号
+	BH1750_IIC_Send_Byte(BHAddWrite);   //发送设备地址+写信号
+	BH1750_IIC_Send_Byte(REG_Address);    //内部寄存器地址，
+	//BH1750_SendByte(REG_data); 	//内部寄存器数据，
+	BH1750_IIC_Stop();                   //发送停止信号
 }
 
 void BH1750_Init(void)
@@ -57,40 +57,40 @@ void BH1750_Init(void)
 	HAL_GPIO_WritePin(BH1750_GPIO_PORT, BH1750_SCL_PIN|BH1750_SDA_PIN, GPIO_PIN_SET);
 	
 	//Single_Write_BH1750(0x01);
-	bh_data_send(BHPowOn);  //BH1750�ϵ�
-	bh_data_send(BHReset);	//BH1750��λ
-	bh_data_send(BHModeH2); //BH1750д�����ģʽ��ѡ����Ƿֱ�����4lx������ʱ����16ms��
+	bh_data_send(BHPowOn);  //BH1750上电
+	bh_data_send(BHReset);	//BH1750复位
+	bh_data_send(BHModeH2); //BH1750写入测量模式：选择的是分辨率是4lx，测量时间是16ms的
 }
 
-//����IIC��ʼ�ź�
+//产生IIC起始信号
 void BH1750_IIC_Start(void)
 {
-	SDA_OUT();     //sda�����
+	SDA_OUT();     //sda线输出
 	IIC_SDA_H();
 	IIC_SCL_H();
 	Delay_us(4);
  	IIC_SDA_L();//START:when CLK is high, DATA change form high to low 
 	Delay_us(4);
-	IIC_SCL_L();//ǯסI2C���ߣ�׼�����ͻ�������� 
+	IIC_SCL_L();//钳住I2C总线，准备发送或接收数据 
 }	  
-//����IICֹͣ�ź�
+//产生IIC停止信号
 void BH1750_IIC_Stop(void)
 {
-	SDA_OUT();//sda�����
+	SDA_OUT();//sda线输出
 	IIC_SCL_L();
 	IIC_SDA_L();
 	IIC_SCL_H();//STOP:when CLK is high, DATA change form low to high
  	Delay_us(4);
-	IIC_SDA_H();//����I2C���߽����ź�
+	IIC_SDA_H();//发送I2C总线结束信号
 	Delay_us(4);							   	
 }
-//�ȴ�Ӧ���źŵ���
-//����ֵ��1������Ӧ��ʧ��
-//        0������Ӧ��ɹ�
+//等待应答信号到来
+//返回值：1，接收应答失败
+//        0，接收应答成功
 uint8_t BH1750_IIC_Wait_Ack(void)
 {
 	uint8_t ucErrTime=0;
-	SDA_IN();      //SDA����Ϊ����  
+	SDA_IN();      //SDA设置为输入  
 	IIC_SDA_H();Delay_us(1);	   
 	IIC_SCL_H();Delay_us(1);	 
 	while(HAL_GPIO_ReadPin(BH1750_GPIO_PORT, BH1750_SDA_PIN))
@@ -102,40 +102,40 @@ uint8_t BH1750_IIC_Wait_Ack(void)
 			return 1;
 		}
 	}
-	IIC_SCL_L();//ʱ�����0 	   
+	IIC_SCL_L();//时钟输出0 	   
 	return 0;  
 } 
-//����ACKӦ��
+//产生ACK应答
 void BH1750_IIC_Ack(void)
 {
 	IIC_SCL_L();
 	SDA_OUT();
 	IIC_SDA_L();
 	Delay_us(2);
-	IIC_SCL_H();  //��SCL�ߵ�ƽ�ڼ䱣��SDA=0
+	IIC_SCL_H();  //在SCL高电平期间保持SDA=0
 	Delay_us(2);
 	IIC_SCL_L();
 }
-//������ACKӦ��		    
+//不产生ACK应答		    
 void BH1750_IIC_NAck(void)
 {
 	IIC_SCL_L();
 	SDA_OUT();
 	IIC_SDA_H();
 	Delay_us(2);
-	IIC_SCL_H();  //��SCL�ߵ�ƽ�ڼ䱣��SDA=1
+	IIC_SCL_H();  //在SCL高电平期间保持SDA=1
 	Delay_us(2);
 	IIC_SCL_L();
 }					 				     
-//IIC����һ���ֽ�
-//���شӻ�����Ӧ��
-//1����Ӧ��
-//0����Ӧ��			  
+//IIC发送一个字节
+//返回从机有无应答
+//1，有应答
+//0，无应答			  
 void BH1750_IIC_Send_Byte(uint8_t txd)
 {                        
   uint8_t t;   
 	SDA_OUT(); 	    
-  IIC_SCL_L();//����ʱ�ӿ�ʼ���ݴ���
+  IIC_SCL_L();//拉低时钟开始数据传输
   for(t=0;t<8;t++)
   {              
     //IIC_SDA=(txd&0x80)>>7;
@@ -144,18 +144,18 @@ void BH1750_IIC_Send_Byte(uint8_t txd)
 		else
 			IIC_SDA_L();
 		txd<<=1; 	  
-		Delay_us(2);   //��TEA5767��������ʱ���Ǳ����
+		Delay_us(2);   //对TEA5767这三个延时都是必须的
 		IIC_SCL_H();
 		Delay_us(2); 
 		IIC_SCL_L();	
 		Delay_us(2);
   }	 
 } 	    
-//��1���ֽڣ�ack=1ʱ������ACK��ack=0������nACK   
+//读1个字节，ack=1时，发送ACK，ack=0，发送nACK   
 uint8_t BH1750_IIC_Read_Byte(unsigned char ack)
 {
 	unsigned char i,receive=0;
-	SDA_IN();//SDA����Ϊ����
+	SDA_IN();//SDA设置为输入
   for(i=0;i<8;i++ )
 	{
     IIC_SCL_L(); 
@@ -166,9 +166,9 @@ uint8_t BH1750_IIC_Read_Byte(unsigned char ack)
 		Delay_us(1); 
   }					 
   if (!ack)
-    BH1750_IIC_NAck();//����nACK
+    BH1750_IIC_NAck();//发送nACK
   else
-    BH1750_IIC_Ack(); //����ACK   
+    BH1750_IIC_Ack(); //发送ACK   
   return receive;
 }
 
@@ -176,24 +176,24 @@ uint8_t BH1750_IIC_Read_Byte(unsigned char ack)
 void bh_data_send(uint8_t command)
 {
   do{
-  BH1750_IIC_Start();                      //iic��ʼ�ź�
-  BH1750_IIC_Send_Byte(BHAddWrite);        //����������ַ
-  }while(BH1750_IIC_Wait_Ack());           //�ȴ��ӻ�Ӧ��
-  BH1750_IIC_Send_Byte(command);           //����ָ��
-  BH1750_IIC_Wait_Ack();                   //�ȴ��ӻ�Ӧ��
-  BH1750_IIC_Stop();                       //iicֹͣ�ź�
+  BH1750_IIC_Start();                      //iic起始信号
+  BH1750_IIC_Send_Byte(BHAddWrite);        //发送器件地址
+  }while(BH1750_IIC_Wait_Ack());           //等待从机应答
+  BH1750_IIC_Send_Byte(command);           //发送指令
+  BH1750_IIC_Wait_Ack();                   //等待从机应答
+  BH1750_IIC_Stop();                       //iic停止信号
 }
 
 uint16_t bh_data_read(void)
 {
 	uint16_t buf;
-	BH1750_IIC_Start();                       //iic��ʼ�ź�
-	BH1750_IIC_Send_Byte(BHAddRead);          //����������ַ+����־λ
-	BH1750_IIC_Wait_Ack();                    //�ȴ��ӻ�Ӧ��
-	buf=BH1750_IIC_Read_Byte(1);              //��ȡ����
-	buf=buf<<8;                       			  //��ȡ������߰�λ����
-	buf+=0x00ff&BH1750_IIC_Read_Byte(0);      //��ȡ������ڰ�λ����
-	BH1750_IIC_Stop();                        //����ֹͣ�ź� 
+	BH1750_IIC_Start();                       //iic起始信号
+	BH1750_IIC_Send_Byte(BHAddRead);          //发送器件地址+读标志位
+	BH1750_IIC_Wait_Ack();                    //等待从机应答
+	buf=BH1750_IIC_Read_Byte(1);              //读取数据
+	buf=buf<<8;                       			  //读取并保存高八位数据
+	buf+=0x00ff&BH1750_IIC_Read_Byte(0);      //读取并保存第八位数据
+	BH1750_IIC_Stop();                        //发送停止信号 
 	return buf; 
 }
 
