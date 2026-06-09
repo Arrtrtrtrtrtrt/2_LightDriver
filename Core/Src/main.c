@@ -32,8 +32,6 @@
 #include "OLED.h"
 #include "delay.h"
 #include "bh1750.h"
-#include "DHT11.h"
-#include "SGP30.h"
 #include "LoRa.h"
 /* USER CODE END Includes */
 
@@ -58,9 +56,6 @@
 uint16_t light;
 uint8_t buff[128];
 uint8_t *lora_rx_frame;
-uint8_t temperature, humidity;
-uint32_t dat;
-uint16_t co2Data;
 
 uint8_t manual_pwm_mode = 0; // 手动PWM控制模式
 uint8_t manual_pwm_duty = 0; // 手动PWM占空比
@@ -73,18 +68,18 @@ typedef struct {
   float Ki;
   float Kd;
   int target;        // 目标光强 (x)
-  float integral;    // 积分项
   int last_error;    // 上次误差
+  int prev_error;    // 上上次误差
   float output;      // PWM占空比输出，范围 0~90%
 }PID_Controller;
 
 PID_Controller light_pid = {
-  .Kp = 0.008f,      // 增大比例系数加快响应
-  .Ki = 0.002f,      // 增大积分系数加快响应
-  .Kd = 0.004f,      // 增大微分系数
+  .Kp = 0.001f,      // 降低比例系数，防止剧烈震荡
+  .Ki = 0.0005f,     // 降低积分系数，让步进更平缓
+  .Kd = 0.001f,      // 降低微分系数
   .target = 1,       // 初始目标光强值
-  .integral = 0.0f,
   .last_error = 0,
+  .prev_error = 0,
   .output = 0.0f
 };
 /* USER CODE END PV */
@@ -135,17 +130,13 @@ int main(void)
   /* USER CODE BEGIN 2 */
   OLED_Init();
   BH1750_Init();
-  DHT11_Init();
-  SGP30_Init();
   LoRa_Init();
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2); // PB3 对应 TIM2_CH2
 
-  Delay_ms(100);
+  Delay_ms(200); // 增加初始延时，等待传感器上电测量完成
   OLED_Clear();
   OLED_ShowString(1, 2, "Light:");
-  OLED_ShowString(2, 2, "Temp:");
-  OLED_ShowString(3, 2, "Humid:");
-  OLED_ShowString(4, 2, "CO2:");
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -180,26 +171,18 @@ int main(void)
           light_pid.target = new_target;
         }
       }
-      if (LoRa_SendString((char *)lora_rx_frame) == ATK_MW1278D_EOK)
-      {
-        LoRa_RestartRx();
-      }
+      // 尝试回显接收到的指令（如果模块忙碌就随它丢弃，不强求）
+      LoRa_SendString((char *)lora_rx_frame); 
+      // 无论回显是否成功，处理完当前帧后，必须无条件重启接收状态机
+      LoRa_RestartRx();
     }
 
     light = bh_data_read();
     sprintf((char *)buff,"%5d lx",light);
     OLED_ShowString(1, 8, (char *)buff);
-    DHT11_Read_Data(&temperature, &humidity);
-    sprintf((char *)buff,"%5d ",temperature);
-    OLED_ShowString(2, 8, (char *)buff);
-    OLED_ShowCC_F16x16(2, 14, 0); // ℃
-    sprintf((char *)buff,"%5d %%RH",humidity);
-    OLED_ShowString(3, 8, (char *)buff);
-    SGP30_ad_write(0x20,0x08);
-    dat = SGP30_ad_read();
-    co2Data = (dat & 0xffff0000) >> 16;
-    sprintf((char *)buff,"%6d ppm",co2Data);
-    OLED_ShowString(4, 7, (char *)buff);
+    
+    Delay_ms(100);
+
 
     /* 带死区的 PID 算法计算 */
     if (manual_pwm_mode)
@@ -209,19 +192,36 @@ int main(void)
     else
     {
       int error = light_pid.target - light; // 计算偏差
-      /* 死区判断：如果偏差在 ±200 之间，不改变 PID 积分和输出，实现迟滞 */
-      if (error > 200 || error < -200)
+      
+      /* 死区抑制逻辑：当光强达到目标值 ±200 范围之内时，完全停止 PID 的参数更新和 PWM 输出调节 */
+      if (error >= -200 && error <= 200)
       {
-        light_pid.integral += error;
-        /* 积分限幅（抗积分饱和），防止系统长时间达不到目标值时积分累加过大 */
-        if (light_pid.integral > 200000.0f) light_pid.integral = 200000.0f;
-        if (light_pid.integral < -200000.0f) light_pid.integral = -200000.0f;
-        /* 位置式 PID 公式 */
-        light_pid.output = (light_pid.Kp * error) + 
-                           (light_pid.Ki * light_pid.integral) + 
-                           (light_pid.Kd * (error - light_pid.last_error));
+        /* 在死区内，我们虽然不改变占空比输出，但必须清空历史误差。
+           这样设计是为了避免当系统脱离死区重新起调时，
+           由于上一次（很久之前）遗留的 last_error 导致 P 项和 D 项产生陡然的异常跳变。*/
+        light_pid.last_error = 0;
+        light_pid.prev_error = 0;
+      }
+      else
+      {
+        /* 增量式 PID 公式 */
+        float p_inc = light_pid.Kp * (error - light_pid.last_error);
+        float i_inc = light_pid.Ki * error;
+        float d_inc = light_pid.Kd * (error - 2 * light_pid.last_error + light_pid.prev_error);
+        
+        float inc = p_inc + i_inc + d_inc;
+        
+        /* 限制单次 PWM 变化量，防止输出剧烈摆动（闪烁） */
+        if (inc > 5.0f) inc = 5.0f;
+        if (inc < -5.0f) inc = -5.0f;
+        
+        light_pid.output += inc;
+        
+        /* 正常调光时，推进记录历史误差 */
+        light_pid.prev_error = light_pid.last_error;
         light_pid.last_error = error;
       }
+      
       /* 占空比限幅 (0% ~ 90%) 与 PWM 寄存器更新 */
       if (light_pid.output > PWM_DUTY_MAX_PERCENT) light_pid.output = PWM_DUTY_MAX_PERCENT;
       if (light_pid.output < 0.0f)  light_pid.output = 0.0f;
@@ -232,14 +232,11 @@ int main(void)
     uint32_t pwm_ccr = (uint32_t)((pwm_duty_percent / 100.0f) * timer_arr);
     
     // 更新定时器的比较值来改变占空比
-    __HAL_TIM_SetCompare(&htim2, TIM_CHANNEL_2, pwm_ccr);
-
-    sprintf((char *)buff,"光照：%5d lx\r\n温度：%5d ℃\r\n湿度：%5d %%RH\r\nCO2：%6d ppm\r\nPWM：%3d%%\r\n\r\n",
-          light, temperature, humidity, co2Data, (int)pwm_duty_percent);
-    // HAL_UART_Transmit(&huart1, (uint8_t *)buff, strlen((char *)buff), HAL_MAX_DELAY);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, pwm_ccr);
+    sprintf((char *)buff,"光照：%5d lx\r\nPWM：%3d%%\r\n\r\n",
+          light, (int)pwm_duty_percent);
     LoRa_SendString((char *)buff);
-    // HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
-    Delay_ms(200);
+    Delay_ms(100);
   }
   /* USER CODE END 3 */
 }
