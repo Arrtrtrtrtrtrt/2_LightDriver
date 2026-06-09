@@ -9,8 +9,8 @@
   * PA7   ------>  DHT11_DATA
   * PB0   ------>  SGP30_SDA
   * PB1   ------>  SGP30_SCL
-  * PA9   ------>  LoRa_TX
-  * PA10  ------>  LoRa_RX
+  * PA9   ------>  LoRa_RX (USART1_TX)
+  * PA10  ------>  LoRa_TX (USART1_RX)
   * PA11  ------>  LoRa_AUX
   * PA12  ------>  LoRa_MD0
   * PB3   ------>  PWM_OUT
